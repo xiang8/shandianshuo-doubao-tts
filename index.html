@@ -422,7 +422,31 @@
             <li>模型选择 <code>GLM-4.7-Flash</code>（免费）</li>
         </ol>
 
-        <h3>4.2 配置到闪电说</h3>
+        <h3>4.2 GLM Coding 套餐版（重点：API 地址）</h3>
+
+        <p>如果你有智谱 <strong>GLM Coding Plan 套餐</strong>（包月订阅），可以直接用套餐 Key 驱动闪电说的「快速大模型 / 高级大模型」，不用单独买按量余额。</p>
+
+        <ol>
+            <li>打开闪电说 → <strong>设置</strong> → <strong>模型</strong> → 大模型服务商选「智谱」</li>
+            <li>Access Token / API Key 填套餐 Key</li>
+            <li>API 地址填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
+            <li>模型：快速大模型选 <code>glm-5</code>（短按纠错补标点，要快），高级大模型选 <code>glm-5.2</code>（长按「帮我说」，实际路由 glm-5.3）</li>
+            <li>保存，看服务商卡片右上角出现绿色圆点即为可用</li>
+        </ol>
+
+        <table>
+            <tr><th>API 地址填什么</th><th>结果（实测）</th></tr>
+            <tr><td><code>https://open.bigmodel.cn/api/coding/paas/v4</code></td><td style="color: var(--green);">✅ 正常出字</td></tr>
+            <tr><td><code>https://open.bigmodel.cn/api/anthropic</code></td><td style="color: var(--red);">❌ 404（Claude Code 专用端点，拼 /chat/completions 后路径不存在）</td></tr>
+            <tr><td><code>https://open.bigmodel.cn/api/paas/v4</code></td><td style="color: var(--red);">❌ 1113 余额不足（通用按量端点，套餐额度不在这里结算）</td></tr>
+        </table>
+
+        <div class="card card-warn">
+            <div class="card-label">注意</div>
+            ASR 语音转写不在套餐范围内，短按转文字的识别模型要另配（豆包 / 闪电说会员 / 本地模型），套餐只管大模型部分。
+        </div>
+
+        <h3>4.3 配置到闪电说（免费版）</h3>
         <ol>
             <li>打开闪电说 → <strong>技能</strong> → <strong>添加技能</strong></li>
             <li>API Key 填入智谱的 Key</li>
@@ -529,6 +553,17 @@
         </div>
 
         <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">智谱套餐 Key 报 404 / 余额不足？</div>
+            <div class="faq-a">
+                <ul>
+                    <li>404：API 地址填了 <code>/api/anthropic</code>（那是 Claude Code 专用），换成 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
+                    <li>1113 余额不足：地址用了通用端点 <code>/api/paas/v4</code>，套餐额度不走这里，同样换成 coding 端点</li>
+                    <li>ASR 转写报错：语音识别不在套餐内，需另配识别模型</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
             <div class="faq-q" onclick="toggleFaq(this)">和其他方案比有什么优势？</div>
             <div class="faq-a">
                 <table>
@@ -551,6 +586,7 @@
                 <li><a href="https://console.volcengine.com/speech/new/setting/apikeys" target="_blank">API Key 管理页面</a></li>
                 <li><a href="https://www.volcengine.com/docs/6561/79834" target="_blank">豆包语音 API 文档</a></li>
                 <li><a href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a></li>
+                <li><a href="https://docs.bigmodel.cn/cn/coding-plan/quick-start" target="_blank">智谱 GLM Coding Plan 文档</a></li>
                 <li><a href="https://juejin.cn/post/7603653885602299954" target="_blank">参考文章：AI 语音识别 + 润色 重构输入体验</a></li>
             </ul>
         </div>
@@ -563,7 +599,7 @@
             <a href="https://www.volcengine.com/product/tts" target="_blank">豆包语音</a>
             <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI</a>
         </p>
-        <p style="margin-top: 8px;"> Made with Claude Code</p>
+        <p style="margin-top: 8px;"> Made with Claude Code · 最后更新 2026-08-18</p>
     </div>
 </div>
 
