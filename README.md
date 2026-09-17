@@ -73,18 +73,24 @@
 
 语音识别的原始文本通常包含口语废话（"那个"、"呃"）、同音字错误、逻辑跳跃等。配置 AI 润色后，输出文字会自动被整理成规范书面语。
 
-### 4.1 获取智谱 AI Key
+### 4.1 获取智谱 Key（两条路，套餐优先）
+
+**方式一（推荐）：GLM Coding 套餐 Key**
+
+已有智谱 **GLM Coding Plan 套餐**的直接用套餐 Key——coding 端点同样能驱动 `glm-4.7-flash` 润色（2026-09-18 实测），不花按量钱。
+
+**方式二（备选）：按量 Key**
 
 1. 访问 [智谱 AI 开放平台](https://open.bigmodel.cn/) 注册账号
-2. 创建 API Key
-3. 模型选择 `GLM-4.7-Flash`（免费）
+2. 创建按量 API Key（`glm-4.7-flash` 有免费额度）
 
 ### 4.2 配置到闪电说
 
 1. 打开闪电说 → 技能 → 添加技能
 2. API Key 填入智谱的 Key
-3. 模型填 `GLM-4.7-Flash`
-4. 添加以下提示词：
+3. **API 地址**：套餐 Key 填 `https://open.bigmodel.cn/api/coding/paas/v4`（套餐额度只认这个端点）；按量 Key 留默认/官方地址
+4. 模型填 `GLM-4.7-Flash`
+5. 添加以下提示词：
 
 ```
 # Role
@@ -176,6 +182,11 @@ Output: 你知不知道 Python 里的那个 Lambda 函数怎么用？给我写�
 - 确认使用的是 `GLM-4.7-Flash` 而非其他模型
 - 不要用海外 API 反代，延迟会很高
 - 润色模型不需要很强，Flash 级别足够
+
+### Q5：智谱套餐 Key 怎么用？
+- API 地址必须填 `https://open.bigmodel.cn/api/coding/paas/v4`（填 `/api/anthropic` 会 404，填通用 `/api/paas/v4` 会报 1113 余额不足）
+- 润色技能模型填 `glm-4.7-flash`（套餐可直接驱动）；快速/高级大模型分别选 `glm-5` / `glm-5.3`（5.3 已可直填）
+- ASR 语音转写不在套餐内，识别模型要另配
 
 ---
 

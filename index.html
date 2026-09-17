@@ -415,11 +415,17 @@
 
         <p>语音识别的原始文本通常有口语废话、同音字错误、逻辑跳跃。配置 AI 润色后，输出会自动整理成规范书面语。</p>
 
-        <h3>4.1 获取智谱 AI Key</h3>
+        <h3>4.1 获取智谱 Key（两条路，套餐优先）</h3>
+
+        <div class="card card-tip">
+            <div class="card-label">方式一（推荐）</div>
+            <strong>GLM Coding 套餐 Key</strong>：已有智谱 GLM Coding Plan 套餐的直接用套餐 Key——coding 端点同样能驱动 <code>glm-4.7-flash</code> 润色（2026-09-18 实测），不花按量钱。
+        </div>
+
+        <p><strong>方式二（备选）：按量 Key</strong></p>
         <ol>
             <li>访问 <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a> 注册账号</li>
-            <li>创建 API Key</li>
-            <li>模型选择 <code>GLM-4.7-Flash</code>（免费）</li>
+            <li>创建按量 API Key（<code>glm-4.7-flash</code> 有免费额度）</li>
         </ol>
 
         <h3>4.2 GLM Coding 套餐版（重点：API 地址）</h3>
@@ -430,7 +436,7 @@
             <li>打开闪电说 → <strong>设置</strong> → <strong>模型</strong> → 大模型服务商选「智谱」</li>
             <li>Access Token / API Key 填套餐 Key</li>
             <li>API 地址填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
-            <li>模型：快速大模型选 <code>glm-5</code>（短按纠错补标点，要快），高级大模型选 <code>glm-5.2</code>（长按「帮我说」，实际路由 glm-5.3）</li>
+            <li>模型：快速大模型选 <code>glm-5</code>（短按纠错补标点，要快），高级大模型选 <code>glm-5.3</code>（长按「帮我说」；2026-09-18 起 coding 端点可直填 5.3，不用再绕 5.2）</li>
             <li>保存，看服务商卡片右上角出现绿色圆点即为可用</li>
         </ol>
 
@@ -446,11 +452,12 @@
             ASR 语音转写不在套餐范围内，短按转文字的识别模型要另配（豆包 / 闪电说会员 / 本地模型），套餐只管大模型部分。
         </div>
 
-        <h3>4.3 配置到闪电说（免费版）</h3>
+        <h3>4.3 配置到闪电说（润色技能）</h3>
         <ol>
             <li>打开闪电说 → <strong>技能</strong> → <strong>添加技能</strong></li>
             <li>API Key 填入智谱的 Key</li>
-            <li>模型填 <code>GLM-4.7-Flash</code></li>
+            <li><strong>API 地址</strong>：套餐 Key 填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code>（套餐额度只认这个端点）；按量 Key 留默认/官方地址</li>
+            <li>模型填 <code>GLM-4.7-Flash</code>（套餐和按量 Key 都能驱动）</li>
             <li>添加以下提示词：</li>
         </ol>
 
@@ -545,7 +552,7 @@
             <div class="faq-q" onclick="toggleFaq(this)">AI 润色太慢？</div>
             <div class="faq-a">
                 <ul>
-                    <li>确认使用的是 <code>GLM-4.7-Flash</code> 而非其他模型</li>
+                    <li>确认使用的是 <code>GLM-4.7-Flash</code> 而非其他模型（套餐 Key 记得技能 API 地址也换成 coding 端点）</li>
                     <li>不要用海外 API 反代，延迟会很高</li>
                     <li>Flash 级别够用，不需要更强的模型</li>
                 </ul>
