@@ -342,16 +342,16 @@
         <h2><span class="step">1</span> 下载安装闪电说</h2>
 
         <ol>
-            <li>访问官网 <a href="https://shandianshuo.cn/" target="_blank">shandianshuo.cn</a>，下载对应系统版本（Windows / macOS）</li>
-            <li>安装并打开</li>
-            <li>首次启动自动下载本地语音模型（约 800M），下载完即可使用</li>
+            <li>访问官网 <a href="https://shandianshuo.cn/" target="_blank">shandianshuo.cn</a>，下载对应系统版本（Windows / macOS 正式版；安卓 / iOS / 鸿蒙 / Linux 为内测版）</li>
+            <li>安装并打开，按引导开启麦克风、辅助功能权限</li>
+            <li>首次启动自动下载本地语音模型（约 800M），下载完即可使用；下载失败可参照 <a href="https://shandianshuo.cn/docs/faq/local-speech-model-install" target="_blank">官方手动安装教程</a></li>
         </ol>
 
-        <h3>修改快捷键（推荐）</h3>
-        <p>默认快捷键是左 <code>Alt</code>，如果不顺手可以自定义：</p>
+        <h3>认识快捷键</h3>
+        <p>闪电说默认用<strong>一个统一快捷键</strong>：<strong>短按</strong>是「直接说」（语音输入），<strong>长按</strong>是「帮我说」（结合屏幕上下文帮你写回复）。具体是哪个键，不同系统、不同用户可能不一样，<strong>以闪电说首页顶部显示的为准</strong>。</p>
         <div class="card card-tip">
             <div class="card-label">提示</div>
-            设置 → 快捷键 → 改为你习惯的按键，推荐右 <code>Alt</code> 或 <code>CapsLock</code>
+            经常误触或和其他软件冲突，可以到 设置 里更换快捷键，改完回首页看顶部提示是否更新。
         </div>
     </div>
 
@@ -359,28 +359,28 @@
     <div class="section" id="step2">
         <h2><span class="step">2</span> 获取豆包 2.0 API Key</h2>
 
-        <h3>2.1 注册火山引擎</h3>
-        <ol>
-            <li>访问 <a href="https://console.volcengine.com/" target="_blank">火山引擎控制台</a> 注册并登录</li>
-        </ol>
-
-        <h3>2.2 开通豆包语音服务</h3>
-        <ol>
-            <li>进入 <a href="https://www.volcengine.com/product/tts" target="_blank">豆包语音产品页</a></li>
-            <li>点击「开通服务」或「免费试用」</li>
-            <li>确认开通（新用户有免费额度）</li>
-        </ol>
-
-        <h3>2.3 创建 API Key</h3>
-        <ol>
-            <li>进入 <a href="https://console.volcengine.com/speech/new/setting/apikeys" target="_blank">API Key 管理页面</a></li>
-            <li>点击「创建 API Key」</li>
-            <li>复制并保存好 Key</li>
-        </ol>
-
         <div class="card card-warn">
             <div class="card-label">注意</div>
-            API Key 只在创建时显示一次，务必保存好。忘了只能重新创建。
+            火山引擎的 API 服务要<strong>先完成实名认证</strong>才能开通，没认证的先按页面提示认证。
+        </div>
+
+        <h3>2.1 开通流式语音识别 2.0</h3>
+        <ol>
+            <li>登录 <a href="https://console.volcengine.com/speech/new" target="_blank">新版豆包语音控制台</a>，进入「开通管理」，确认上方选中<strong>大模型</strong></li>
+            <li>搜索「流式语音识别」，找到<strong>流式语音识别 2.0</strong>，点右侧「开通」。<strong>不要选下面的 1.0</strong>，闪电说新版接入用的是 2.0</li>
+            <li>在该能力的控制台页面点<strong>「试用」</strong>领取免费额度：<strong>20 小时，有效期半年</strong>。额度用完、试用到期或开通正式版后失效，之后按量计费</li>
+        </ol>
+
+        <h3>2.2 复制 API Key</h3>
+        <ol>
+            <li>点左侧「API Key」，或直接打开 <a href="https://console.volcengine.com/speech/new/setting/apikeys?projectName=default" target="_blank">API Key 管理页面</a></li>
+            <li>页面通常已经自动生成一条默认 Key，也可以点「创建 API Key」新建一条</li>
+            <li>点密钥旁边的<strong>眼睛图标</strong>，再复制完整的 API Key</li>
+        </ol>
+
+        <div class="card card-tip">
+            <div class="card-label">提示</div>
+            API Key 相当于账号密码，不要发给别人，也不要放进公开文档、聊天记录或截图。
         </div>
     </div>
 
@@ -389,23 +389,28 @@
         <h2><span class="step">3</span> 配置闪电说接入豆包 2.0</h2>
 
         <ol>
-            <li>打开闪电说 → <strong>设置</strong> → <strong>语音识别模型</strong></li>
-            <li>切换为「在线模型」</li>
-            <li>选择「豆包流式语音识别模型 2.0」</li>
-            <li>填入第二步获取的 API Key</li>
-            <li>保存设置</li>
+            <li>打开闪电说的<strong>模型页</strong>，在语音识别服务商里找到<strong>火山引擎</strong>，点进去</li>
+            <li><strong>接入版本</strong>选<strong>「新版」</strong>，这时页面只会要求填一个 API Key（选「旧版」会要 App ID 和 Access Token，那是旧版控制台用的）</li>
+            <li>填入第二步复制的 API Key</li>
+            <li>点<strong>「运行速度测试」</strong>，有结果后点<strong>「设为默认模型」</strong></li>
+            <li>回到模型页，确认语音识别模型显示「豆包流式语音识别模型 2.0」，火山引擎卡片右上角是<strong>绿色圆点</strong>，就说明配好了</li>
         </ol>
 
         <h3>测试</h3>
         <ol>
-            <li>打开任意文本编辑器（记事本即可）</li>
-            <li>按下快捷键（右 <code>Alt</code>）</li>
-            <li>说话测试，检查识别是否正常</li>
+            <li>打开任意能输入文字的地方（记事本、微信都行），把光标点进输入框</li>
+            <li><strong>短按</strong>一次快捷键，看到录音提示后开始说话</li>
+            <li>说完后再<strong>短按</strong>一次，等转写完成，文字会自动输入到当前位置</li>
         </ol>
+
+        <div class="card card-tip">
+            <div class="card-label">提示</div>
+            闪电说官方的标准：识别耗时 0.6～1 秒属正常，整句话 1 秒内出字。超过就先查代理和网络。
+        </div>
 
         <div class="card card-warn">
             <div class="card-label">注意</div>
-            如果开了代理（尤其是 TUN 模式），可能导致连接失败或速度很慢。建议先关闭代理测试。
+            如果开了代理（尤其是 TUN 模式），可能导致连接失败或速度很慢。建议先关闭代理测试，确认能正常使用后再开回来。
         </div>
     </div>
 
@@ -413,53 +418,67 @@
     <div class="section" id="step4">
         <h2><span class="step">4</span> 配置 AI 润色（可选）</h2>
 
-        <p>语音识别的原始文本通常有口语废话、同音字错误、逻辑跳跃。配置 AI 润色后，输出会自动整理成规范书面语。</p>
+        <p>语音识别的原始文本通常有口语废话、同音字错误、逻辑跳跃。这一步由闪电说的<strong>快速大模型</strong>来完成：短按说完后自动纠错、补标点，并按你选的强度整理成规范书面语。</p>
 
-        <h3>4.1 获取智谱 Key（两条路，套餐优先）</h3>
-
-        <div class="card card-tip">
-            <div class="card-label">方式一（推荐）</div>
-            <strong>GLM Coding 套餐 Key</strong>：已有智谱 GLM Coding Plan 套餐的直接用套餐 Key——coding 端点同样能驱动 <code>glm-4.7-flash</code> 润色（2026-09-18 实测），不花按量钱。
+        <div class="card card-warn">
+            <div class="card-label">先看这个</div>
+            <strong>用智谱 Coding 套餐 Key 接闪电说，不在智谱官方允许的范围内。</strong>智谱官方文档原文：「GLM Coding Plan 仅限在以下官方支持的指定工具与产品环境中使用」「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」，而官方支持清单里没有闪电说。下面的套餐方案能用，但属于<strong>自担风险</strong>：可能被限流、限制权益，也可能哪天直接报余额不足。不想承担这个风险，走方式二（按量 Key）。
         </div>
 
-        <p><strong>方式二（备选）：按量 Key</strong></p>
+        <h3>4.1 获取智谱 Key（两条路）</h3>
+
+        <div class="card card-warn">
+            <div class="card-label">方式一：GLM Coding 套餐 Key（自担风险）</div>
+            已有智谱 <strong>GLM Coding Plan 套餐</strong>的，可以用套餐 Key 驱动闪电说，不花按量的钱。注意智谱已把<strong>套餐 Key 和标准 Key 分开管理、互不通用</strong>，要在 <a href="https://bigmodel.cn/apikey/coding-plan-per" target="_blank">个人版 Coding Plan 页面</a>新建套餐专用 Key，拿普通 API Key 会报余额不足。
+        </div>
+
+        <div class="card card-tip">
+            <div class="card-label">方式二：按量 Key（合规）</div>
+            访问 <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a> 注册账号，创建按量 API Key。润色这种小任务花不了几个钱：<code>glm-5.4</code> 输入 8 元、输出 28 元每百万 token，一句约 3～4 厘钱；<code>glm-5.3-flash</code> 输入 0.8 元、输出 2.8 元，更便宜，但它<strong>不支持关闭思考</strong>，短任务反而偏慢；<code>glm-4.7-flash</code> 免费，但经常拥堵（2026-12-25 实测报 429）。
+        </div>
+
+        <h3>4.2 配置到闪电说（模型页）</h3>
+
         <ol>
-            <li>访问 <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a> 注册账号</li>
-            <li>创建按量 API Key（<code>glm-4.7-flash</code> 有免费额度）</li>
-        </ol>
-
-        <h3>4.2 GLM Coding 套餐版（重点：API 地址）</h3>
-
-        <p>如果你有智谱 <strong>GLM Coding Plan 套餐</strong>（包月订阅），可以直接用套餐 Key 驱动闪电说的「快速大模型 / 高级大模型」，不用单独买按量余额。</p>
-
-        <ol>
-            <li>打开闪电说 → <strong>设置</strong> → <strong>模型</strong> → 大模型服务商选「智谱」</li>
-            <li>Access Token / API Key 填套餐 Key</li>
-            <li>API 地址填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
-            <li>模型：快速大模型选 <code>glm-5</code>（短按纠错补标点，要快），高级大模型选 <code>glm-5.3</code>（长按「帮我说」；2026-09-18 起 coding 端点可直填 5.3，不用再绕 5.2）</li>
-            <li>保存，看服务商卡片右上角出现绿色圆点即为可用</li>
+            <li>打开闪电说 → <strong>模型页</strong> → 大模型服务商选「智谱」</li>
+            <li>Access Token / API Key 填上面拿到的 Key</li>
+            <li><strong>API 地址</strong>：套餐 Key 填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code>；按量 Key 填 <code>https://open.bigmodel.cn/api/paas/v4</code></li>
+            <li>模型：<strong>快速大模型</strong>填 <code>glm-5.4</code>（短按纠错补标点，要快），<strong>高级大模型</strong>也填 <code>glm-5.4</code>（长按「帮我说」要读屏幕，需要支持视觉输入的模型）</li>
+            <li>分别点<strong>设为默认模型</strong>，再点检测，看服务商卡片右上角出现<strong>绿色圆点</strong>即为可用</li>
         </ol>
 
         <table>
-            <tr><th>API 地址填什么</th><th>结果（实测）</th></tr>
+            <tr><th>API 地址填什么</th><th>结果（套餐 Key 实测）</th></tr>
             <tr><td><code>https://open.bigmodel.cn/api/coding/paas/v4</code></td><td style="color: var(--green);">✅ 正常出字</td></tr>
             <tr><td><code>https://open.bigmodel.cn/api/anthropic</code></td><td style="color: var(--red);">❌ 404（Claude Code 专用端点，拼 /chat/completions 后路径不存在）</td></tr>
             <tr><td><code>https://open.bigmodel.cn/api/paas/v4</code></td><td style="color: var(--red);">❌ 1113 余额不足（通用按量端点，套餐额度不在这里结算）</td></tr>
         </table>
 
+        <p>模型名也别乱填。2026-12-25 用套餐 Key 直连 coding 端点实测：</p>
+
+        <table>
+            <tr><th>模型</th><th>结果</th></tr>
+            <tr><td><code>glm-5.4</code></td><td style="color: var(--green);">✅ 1.2 秒出字，正文完整</td></tr>
+            <tr><td><code>glm-5.3-flash</code></td><td style="color: var(--orange);">⚠️ 能调通，但不支持关闭思考，小额度下只出思考、正文为空</td></tr>
+            <tr><td><code>glm-4.7-flash</code></td><td style="color: var(--red);">❌ 429「1305 该模型当前访问量过大」</td></tr>
+            <tr><td><code>glm-5</code></td><td style="color: var(--orange);">⚠️ 实际由 glm-5.3 提供，3.6 秒，慢</td></tr>
+        </table>
+
         <div class="card card-warn">
             <div class="card-label">注意</div>
-            ASR 语音转写不在套餐范围内，短按转文字的识别模型要另配（豆包 / 闪电说会员 / 本地模型），套餐只管大模型部分。
+            ASR 语音转写不在智谱套餐范围内，短按转文字的识别模型要另配（豆包 / 闪电说会员 / 本地模型），套餐只管大模型部分。
         </div>
 
-        <h3>4.3 配置到闪电说（润色技能）</h3>
-        <ol>
-            <li>打开闪电说 → <strong>技能</strong> → <strong>添加技能</strong></li>
-            <li>API Key 填入智谱的 Key</li>
-            <li><strong>API 地址</strong>：套餐 Key 填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code>（套餐额度只认这个端点）；按量 Key 留默认/官方地址</li>
-            <li>模型填 <code>GLM-4.7-Flash</code>（套餐和按量 Key 都能驱动）</li>
-            <li>添加以下提示词：</li>
-        </ol>
+        <h3>4.3 调整整理强度（风格）</h3>
+
+        <p>模型通了之后，润色到什么程度在<strong>风格</strong>设置里决定（入门指南里也叫「个性化」），不用再自己写提示词：</p>
+        <ul>
+            <li><strong>不整理</strong>：尽量保留原话，只修明显的识别错误</li>
+            <li><strong>轻度整理</strong>（默认）：保留措辞，清理口头禅、自我修正，做轻度格式整理，适合微信回复、和 AI 对话</li>
+            <li><strong>深度整理</strong>：保留原意，调整措辞，整理成更书面的表达，适合发给同事、客户</li>
+        </ul>
+
+        <p>对换行、标点、口语过滤有更具体的要求，可以自己写：先把整理方式切到<strong>「不整理」</strong>，再把提示词加到下方的<strong>「自定义风格」</strong>。下面这段可以直接用：</p>
 
         <pre><code># Role
 你是一名资深语音重构与校对专家（ASR Post-processing Expert）。
@@ -504,7 +523,7 @@
 
         <div class="card card-tip">
             <div class="card-label">提示</div>
-            保存后配置完成，按下右 Alt 说话即可。润色模型用免费的 Flash 级别就够，不需要更强的模型。
+            人名、品牌名、产品名容易识别错的，加到<strong>词典</strong>；自己的表达习惯写到<strong>个性化</strong>里。两者分开，效果更稳。
         </div>
     </div>
 
@@ -531,7 +550,7 @@
             <div class="faq-a">
                 <ul>
                     <li><strong>本地模型</strong>：无需联网，响应快，但识别率一般</li>
-                    <li><strong>豆包 2.0 在线</strong>：需联网，识别率更高，新用户 20 小时免费</li>
+                    <li><strong>豆包 2.0 在线</strong>：需联网，识别率更高；在控制台点「试用」可领 20 小时免费额度（有效期半年）</li>
                     <li>建议日常用在线模型，网络不好时切本地</li>
                 </ul>
             </div>
@@ -552,9 +571,10 @@
             <div class="faq-q" onclick="toggleFaq(this)">AI 润色太慢？</div>
             <div class="faq-a">
                 <ul>
-                    <li>确认使用的是 <code>GLM-4.7-Flash</code> 而非其他模型（套餐 Key 记得技能 API 地址也换成 coding 端点）</li>
+                    <li>先看模型页的运行速度测试：识别 0.6～1 秒属正常，整句 1 秒内出字</li>
+                    <li>快速大模型别用 <code>glm-4.7-flash</code>、<code>glm-5</code>：前者免费但拥堵，后者实际跑的是 glm-5.3，闪电说官方也把 GLM4.7 列为偏慢的模型；换 <code>glm-5.4</code></li>
+                    <li><code>glm-5.3-flash</code> 不支持关闭思考，短任务反而不快</li>
                     <li>不要用海外 API 反代，延迟会很高</li>
-                    <li>Flash 级别够用，不需要更强的模型</li>
                 </ul>
             </div>
         </div>
@@ -565,7 +585,30 @@
                 <ul>
                     <li>404：API 地址填了 <code>/api/anthropic</code>（那是 Claude Code 专用），换成 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
                     <li>1113 余额不足：地址用了通用端点 <code>/api/paas/v4</code>，套餐额度不走这里，同样换成 coding 端点</li>
+                    <li>1113 还有一种可能：用的不是<strong>套餐专用 Key</strong>。智谱已把套餐 Key 和标准 Key 分开管理，去个人版 Coding Plan 页面新建一个</li>
                     <li>ASR 转写报错：语音识别不在套餐内，需另配识别模型</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">用套餐 Key 接闪电说，会被封号吗？</div>
+            <div class="faq-a">
+                <ul>
+                    <li>不确定，但有这个风险。智谱官方写明套餐「仅限在官方支持的指定工具与产品环境中使用」，支持清单里没有闪电说，并注明「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」</li>
+                    <li>2026-12-25 实测套餐 Key 在 coding 端点仍能出字，但官方不保障，哪天失效都有可能</li>
+                    <li>不想担风险就走按量 Key（见 4.1 方式二），合规且花费很低</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">不买闪电说会员能用吗？</div>
+            <div class="faq-a">
+                <ul>
+                    <li>能。Basic 免费版可以接入自己的语音识别和大模型 Key，闪电说官方说明「自己配置模型在闪电说里可以永久免费使用」</li>
+                    <li>免费版自带的会员模型额度是「直接说」0.5 小时/月，新用户登录可领 3 天免费会员</li>
+                    <li>Pro 月付 ¥29、Max 月付 ¥139，用会员模型就不用自己配 Key</li>
                 </ul>
             </div>
         </div>
@@ -591,9 +634,13 @@
                 <li><a href="https://shandianshuo.cn/" target="_blank">闪电说官网</a></li>
                 <li><a href="https://console.volcengine.com/" target="_blank">火山引擎控制台</a></li>
                 <li><a href="https://console.volcengine.com/speech/new/setting/apikeys" target="_blank">API Key 管理页面</a></li>
-                <li><a href="https://www.volcengine.com/docs/6561/79834" target="_blank">豆包语音 API 文档</a></li>
+                <li><a href="https://docs.volcengine.com/docs/doubao-voice/model-list" target="_blank">豆包语音模型列表</a></li>
+                <li><a href="https://docs.volcengine.com/docs/doubao-voice/billing-overview" target="_blank">豆包语音计费与试用额度</a></li>
+                <li><a href="https://shandianshuo.cn/docs" target="_blank">闪电说官方文档</a></li>
+                <li><a href="https://shandianshuo.cn/docs/faq/cloud-speech-model-new" target="_blank">闪电说：接入语音识别模型教程（新版）</a></li>
                 <li><a href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a></li>
-                <li><a href="https://docs.bigmodel.cn/cn/coding-plan/quick-start" target="_blank">智谱 GLM Coding Plan 文档</a></li>
+                <li><a href="https://docs.bigmodel.cn/cn/coding-plan/overview" target="_blank">智谱 GLM Coding Plan 文档</a></li>
+                <li><a href="https://docs.bigmodel.cn/cn/coding-plan/tool/others" target="_blank">智谱 Coding Plan 适用工具清单</a></li>
                 <li><a href="https://juejin.cn/post/7603653885602299954" target="_blank">参考文章：AI 语音识别 + 润色 重构输入体验</a></li>
             </ul>
         </div>
@@ -606,7 +653,7 @@
             <a href="https://www.volcengine.com/product/tts" target="_blank">豆包语音</a>
             <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI</a>
         </p>
-        <p style="margin-top: 8px;"> Made with Claude Code · 最后更新 2026-08-18</p>
+        <p style="margin-top: 8px;"> Made with Claude Code · 最后更新 2026-12-25</p>
     </div>
 </div>
 

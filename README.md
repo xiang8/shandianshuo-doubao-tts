@@ -4,9 +4,9 @@
 
 ## 方案优势
 
-- **闪电说**：国产 AI 语音输入法，体验好，支持切换在线大模型
-- **豆包流式语音识别 2.0**：识别准确率高，新用户 20 小时免费额度
-- **GLM-4.7-Flash 润色**（可选）：免费，自动去除口语废话、修正同音字、整理逻辑
+- **闪电说**：国产 AI 语音输入法，体验好，支持切换在线大模型；自己配模型可以永久免费使用
+- **豆包流式语音识别 2.0**：识别准确率高，控制台点「试用」可领 20 小时免费额度
+- **GLM-5.4 润色**（可选）：自动去除口语废话、修正同音字、整理逻辑
 
 对比其他方案：
 | 方案 | 问题 |
@@ -19,78 +19,114 @@
 
 ## 第一步：下载安装闪电说
 
-1. 访问官网 [https://shandianshuo.cn/](https://shandianshuo.cn/)，下载对应系统版本（Windows / macOS）
-2. 安装并打开
-3. 首次启动会自动下载本地语音模型（约 800M），下载完即可使用本地模型
+1. 访问官网 [https://shandianshuo.cn/](https://shandianshuo.cn/)，下载对应系统版本（Windows / macOS 正式版；安卓 / iOS / 鸿蒙 / Linux 为内测版）
+2. 安装并打开，按引导开启麦克风、辅助功能权限
+3. 首次启动会自动下载本地语音模型（约 800M），下载完即可使用；下载失败可参照[官方手动安装教程](https://shandianshuo.cn/docs/faq/local-speech-model-install)
 
-### 修改快捷键（推荐）
+### 认识快捷键
 
-默认快捷键是左 `Alt`，如果不顺手可以自定义：
+闪电说默认用**一个统一快捷键**：**短按**是「直接说」（语音输入），**长按**是「帮我说」（结合屏幕上下文帮你写回复）。具体是哪个键，不同系统、不同用户可能不一样，**以闪电说首页顶部显示的为准**。
 
-> 设置 → 快捷键 → 改为你习惯的按键，推荐右 `Alt` 或 `CapsLock`
+> 经常误触或和其他软件冲突，可以到 设置 里更换快捷键，改完回首页看顶部提示是否更新。
 
 ---
 
 ## 第二步：获取豆包 2.0 API Key
 
-### 2.1 注册火山引擎
+> **注意**：火山引擎的 API 服务要**先完成实名认证**才能开通，没认证的先按页面提示认证。
 
-1. 访问 [火山引擎控制台](https://console.volcengine.com/) 注册并登录
+### 2.1 开通流式语音识别 2.0
 
-### 2.2 开通豆包语音服务
+1. 登录[新版豆包语音控制台](https://console.volcengine.com/speech/new)，进入「开通管理」，确认上方选中**大模型**
+2. 搜索「流式语音识别」，找到**流式语音识别 2.0**，点右侧「开通」。**不要选下面的 1.0**，闪电说新版接入用的是 2.0
+3. 在该能力的控制台页面点**「试用」**领取免费额度：**20 小时，有效期半年**。额度用完、试用到期或开通正式版后失效，之后按量计费
 
-1. 进入 [豆包语音产品页](https://www.volcengine.com/product/tts)
-2. 点击「开通服务」或「免费试用」
-3. 确认开通（新用户有免费额度）
+### 2.2 复制 API Key
 
-### 2.3 创建 API Key
+1. 点左侧「API Key」，或直接打开 [API Key 管理页面](https://console.volcengine.com/speech/new/setting/apikeys?projectName=default)
+2. 页面通常已经自动生成一条默认 Key，也可以点「创建 API Key」新建一条
+3. 点密钥旁边的**眼睛图标**，再复制完整的 API Key
 
-1. 进入 [API Key 管理页面](https://console.volcengine.com/speech/new/setting/apikeys)
-2. 点击「创建 API Key」
-3. **复制并保存好 Key（只显示一次）**
+> API Key 相当于账号密码，不要发给别人，也不要放进公开文档、聊天记录或截图。
 
 ---
 
 ## 第三步：配置闪电说接入豆包 2.0
 
-1. 打开闪电说 → 设置 → 语音识别模型
-2. 切换为「在线模型」
-3. 选择「豆包流式语音识别模型 2.0」
-4. 填入第二步获取的 API Key
-5. 保存设置
+1. 打开闪电说的**模型页**，在语音识别服务商里找到**火山引擎**，点进去
+2. **接入版本**选**「新版」**，这时页面只会要求填一个 API Key（选「旧版」会要 App ID 和 Access Token，那是旧版控制台用的）
+3. 填入第二步复制的 API Key
+4. 点**「运行速度测试」**，有结果后点**「设为默认模型」**
+5. 回到模型页，确认语音识别模型显示「豆包流式语音识别模型 2.0」，火山引擎卡片右上角是**绿色圆点**，就说明配好了
 
 ### 测试
 
-1. 打开任意文本编辑器（记事本即可）
-2. 按下快捷键（右 `Alt`）
-3. 说话测试，检查识别是否正常
+1. 打开任意能输入文字的地方（记事本、微信都行），把光标点进输入框
+2. **短按**一次快捷键，看到录音提示后开始说话
+3. 说完后再**短按**一次，等转写完成，文字会自动输入到当前位置
+
+> 闪电说官方的标准：识别耗时 0.6～1 秒属正常，整句话 1 秒内出字。超过就先查代理和网络。
 
 > **注意**：如果开了代理（尤其是 TUN 模式），可能导致连接失败或速度很慢。建议先关闭代理测试，确认能正常使用后再开回来。
 
 ---
 
-## 第四步（可选）：配置 GLM-4.7-Flash AI 润色
+## 第四步（可选）：配置 GLM-5.4 AI 润色
 
-语音识别的原始文本通常包含口语废话（"那个"、"呃"）、同音字错误、逻辑跳跃等。配置 AI 润色后，输出文字会自动被整理成规范书面语。
+语音识别的原始文本通常包含口语废话（"那个"、"呃"）、同音字错误、逻辑跳跃等。这一步由闪电说的**快速大模型**来完成：短按说完后自动纠错、补标点，并按你选的强度整理成规范书面语。
 
-### 4.1 获取智谱 Key（两条路，套餐优先）
+> **先看这个：用智谱 Coding 套餐 Key 接闪电说，不在智谱官方允许的范围内。**
+> 智谱官方文档原文：「GLM Coding Plan 仅限在以下官方支持的指定工具与产品环境中使用」「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」，而官方支持清单里没有闪电说。下面的套餐方案能用，但属于**自担风险**：可能被限流、限制权益，也可能哪天直接报余额不足。不想承担这个风险，走方式二（按量 Key）。
 
-**方式一（推荐）：GLM Coding 套餐 Key**
+### 4.1 获取智谱 Key（两条路）
 
-已有智谱 **GLM Coding Plan 套餐**的直接用套餐 Key——coding 端点同样能驱动 `glm-4.7-flash` 润色（2026-09-18 实测），不花按量钱。
+**方式一：GLM Coding 套餐 Key（自担风险）**
 
-**方式二（备选）：按量 Key**
+已有智谱 **GLM Coding Plan 套餐**的，可以用套餐 Key 驱动闪电说，不花按量的钱。注意智谱已把**套餐 Key 和标准 Key 分开管理、互不通用**，要在[个人版 Coding Plan 页面](https://bigmodel.cn/apikey/coding-plan-per)新建套餐专用 Key，拿普通 API Key 会报余额不足。
 
-1. 访问 [智谱 AI 开放平台](https://open.bigmodel.cn/) 注册账号
-2. 创建按量 API Key（`glm-4.7-flash` 有免费额度）
+**方式二：按量 Key（合规）**
 
-### 4.2 配置到闪电说
+访问 [智谱 AI 开放平台](https://open.bigmodel.cn/) 注册账号，创建按量 API Key。润色这种小任务花不了几个钱：`glm-5.4` 输入 8 元、输出 28 元每百万 token，一句约 3～4 厘钱；`glm-5.3-flash` 输入 0.8 元、输出 2.8 元，更便宜，但它**不支持关闭思考**，短任务反而偏慢；`glm-4.7-flash` 免费，但经常拥堵（2026-12-25 实测报 429）。
 
-1. 打开闪电说 → 技能 → 添加技能
-2. API Key 填入智谱的 Key
-3. **API 地址**：套餐 Key 填 `https://open.bigmodel.cn/api/coding/paas/v4`（套餐额度只认这个端点）；按量 Key 留默认/官方地址
-4. 模型填 `GLM-4.7-Flash`
-5. 添加以下提示词：
+### 4.2 配置到闪电说（模型页）
+
+1. 打开闪电说 → **模型页** → 大模型服务商选「智谱」
+2. Access Token / API Key 填上面拿到的 Key
+3. **API 地址**：套餐 Key 填 `https://open.bigmodel.cn/api/coding/paas/v4`；按量 Key 填 `https://open.bigmodel.cn/api/paas/v4`
+4. 模型：**快速大模型**填 `glm-5.4`（短按纠错补标点，要快），**高级大模型**也填 `glm-5.4`（长按「帮我说」要读屏幕，需要支持视觉输入的模型）
+5. 分别点**设为默认模型**，再点检测，看服务商卡片右上角出现**绿色圆点**即为可用
+
+API 地址对照（套餐 Key，实测）：
+
+| API 地址填什么 | 结果 |
+|---|---|
+| `https://open.bigmodel.cn/api/coding/paas/v4` | ✅ 正常出字 |
+| `https://open.bigmodel.cn/api/anthropic` | ❌ 404 NOT_FOUND（Claude Code 专用 Anthropic 端点，闪电说拼 `/chat/completions` 后路径不存在） |
+| `https://open.bigmodel.cn/api/paas/v4` | ❌ 1113 余额不足（通用按量端点，套餐额度不在这里结算） |
+
+模型名也别乱填。2026-12-25 用套餐 Key 直连 coding 端点实测：
+
+| 模型 | 结果 |
+|---|---|
+| `glm-5.4` | ✅ 1.2 秒出字，正文完整 |
+| `glm-5.3-flash` | ⚠️ 能调通，但不支持关闭思考，小额度下只出思考、正文为空 |
+| `glm-4.7-flash` | ❌ 429「1305 该模型当前访问量过大」 |
+| `glm-5` | ⚠️ 实际由 glm-5.3 提供，3.6 秒，慢 |
+
+注意：
+
+- **ASR 语音转写不在智谱套餐范围内**：短按转文字的识别模型要另配（豆包 / 闪电说会员 / 本地模型），套餐只管大模型部分
+- 套餐 Key 在 `/api/anthropic/v1/messages`（Anthropic 格式）也能用，但闪电说是 OpenAI 格式，用不上
+
+### 4.3 调整整理强度（风格）
+
+模型通了之后，润色到什么程度在**风格**设置里决定（入门指南里也叫「个性化」），不用再自己写提示词：
+
+- **不整理**：尽量保留原话，只修明显的识别错误
+- **轻度整理**（默认）：保留措辞，清理口头禅、自我修正，做轻度格式整理，适合微信回复、和 AI 对话
+- **深度整理**：保留原意，调整措辞，整理成更书面的表达，适合发给同事、客户
+
+对换行、标点、口语过滤有更具体的要求，可以自己写：先把整理方式切到**「不整理」**，再把提示词加到下方的**「自定义风格」**。下面这段可以直接用：
 
 ```
 # Role
@@ -155,7 +191,7 @@ Output: 你知不知道 Python 里的那个 Lambda 函数怎么用？给我写�
 【原始口语文本】：
 ```
 
-5. 保存，配置完成
+> 人名、品牌名、产品名容易识别错的，加到**词典**；自己的表达习惯写到**个性化**里。两者分开，效果更稳。
 
 ---
 
@@ -171,7 +207,7 @@ Output: 你知不知道 Python 里的那个 Lambda 函数怎么用？给我写�
 
 ### Q2：本地模型和在线模型怎么选？
 - **本地模型**：无需联网，响应快，但识别率一般
-- **豆包 2.0 在线模型**：需联网，识别率更高，新用户 20 小时免费
+- **豆包 2.0 在线模型**：需联网，识别率更高；在控制台点「试用」可领 20 小时免费额度（有效期半年）
 - 建议日常用在线模型，网络不好时切本地
 
 ### Q3：免费额度用完怎么办？
@@ -179,22 +215,39 @@ Output: 你知不知道 Python 里的那个 Lambda 函数怎么用？给我写�
 - 也可继续使用本地模型（免费无限制）
 
 ### Q4：润色太慢？
-- 确认使用的是 `GLM-4.7-Flash` 而非其他模型
+- 先看模型页的运行速度测试：识别 0.6～1 秒属正常，整句 1 秒内出字
+- 快速大模型别用 `glm-4.7-flash`、`glm-5`：前者免费但拥堵，后者实际跑的是 glm-5.3，闪电说官方也把 GLM4.7 列为偏慢的模型；换 `glm-5.4`
+- `glm-5.3-flash` 不支持关闭思考，短任务反而不快
 - 不要用海外 API 反代，延迟会很高
-- 润色模型不需要很强，Flash 级别足够
 
-### Q5：智谱套餐 Key 怎么用？
-- API 地址必须填 `https://open.bigmodel.cn/api/coding/paas/v4`（填 `/api/anthropic` 会 404，填通用 `/api/paas/v4` 会报 1113 余额不足）
-- 润色技能模型填 `glm-4.7-flash`（套餐可直接驱动）；快速/高级大模型分别选 `glm-5` / `glm-5.3`（5.3 已可直填）
-- ASR 语音转写不在套餐内，识别模型要另配
+### Q5：智谱套餐 Key 报 404 / 余额不足？
+- 404：API 地址填了 `/api/anthropic`（Claude Code 专用），换成 `https://open.bigmodel.cn/api/coding/paas/v4`
+- 1113 余额不足：地址用了通用端点 `/api/paas/v4`，套餐额度不走这里，同样换成 coding 端点
+- 1113 还有一种可能：用的不是**套餐专用 Key**。智谱已把套餐 Key 和标准 Key 分开管理，去个人版 Coding Plan 页面新建一个
+- ASR 转写报错：语音识别不在套餐内，需另配识别模型
+
+### Q6：用套餐 Key 接闪电说，会被封号吗？
+- 不确定，但有这个风险。智谱官方写明套餐「仅限在官方支持的指定工具与产品环境中使用」，支持清单里没有闪电说，并注明「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」
+- 2026-12-25 实测套餐 Key 在 coding 端点仍能出字，但官方不保障，哪天失效都有可能
+- 不想担风险就走按量 Key（见 4.1 方式二），合规且花费很低
+
+### Q7：不买闪电说会员能用吗？
+- 能。Basic 免费版可以接入自己的语音识别和大模型 Key，闪电说官方说明「自己配置模型在闪电说里可以永久免费使用」
+- 免费版自带的会员模型额度是「直接说」0.5 小时/月，新用户登录可领 3 天免费会员
+- Pro 月付 ¥29、Max 月付 ¥139，用会员模型就不用自己配 Key
 
 ---
 
 ## 参考链接
 
 - 闪电说官网：[https://shandianshuo.cn/](https://shandianshuo.cn/)
+- 闪电说官方文档：[https://shandianshuo.cn/docs](https://shandianshuo.cn/docs)
+- 闪电说：接入语音识别模型教程（新版）：[https://shandianshuo.cn/docs/faq/cloud-speech-model-new](https://shandianshuo.cn/docs/faq/cloud-speech-model-new)
 - 火山引擎控制台：[https://console.volcengine.com/](https://console.volcengine.com/)
 - API Key 管理：[https://console.volcengine.com/speech/new/setting/apikeys](https://console.volcengine.com/speech/new/setting/apikeys)
-- 豆包语音 API 文档：[https://www.volcengine.com/docs/6561/79834](https://www.volcengine.com/docs/6561/79834)
+- 豆包语音模型列表：[https://docs.volcengine.com/docs/doubao-voice/model-list](https://docs.volcengine.com/docs/doubao-voice/model-list)
+- 豆包语音计费与试用额度：[https://docs.volcengine.com/docs/doubao-voice/billing-overview](https://docs.volcengine.com/docs/doubao-voice/billing-overview)
 - 智谱 AI 开放平台：[https://open.bigmodel.cn/](https://open.bigmodel.cn/)
+- 智谱 GLM Coding Plan 文档：[https://docs.bigmodel.cn/cn/coding-plan/overview](https://docs.bigmodel.cn/cn/coding-plan/overview)
+- 智谱 Coding Plan 适用工具清单：[https://docs.bigmodel.cn/cn/coding-plan/tool/others](https://docs.bigmodel.cn/cn/coding-plan/tool/others)
 - 参考文章：[AI 语音识别 + 润色 重构输入体验](https://juejin.cn/post/7603653885602299954)
