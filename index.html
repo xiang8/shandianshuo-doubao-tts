@@ -1,486 +1,724 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-zcode-design>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>闪电说 + 豆包 2.0 语音接入教程</title>
     <style>
+        /* ===== 可调参数（视觉来自 motionsites 的 Halden 模板） ===== */
         :root {
-            --bg: #0f0f0f;
-            --card: #1a1a1a;
-            --border: #2a2a2a;
-            --text: #e0e0e0;
-            --text-secondary: #999;
-            --accent: #6c5ce7;
-            --accent-light: #a29bfe;
-            --green: #00b894;
-            --orange: #fdcb6e;
-            --red: #e17055;
-            --code-bg: #161616;
+            --bg: #ffffff;
+            --ink: #0b1d3a;                 /* 标题、按钮底 */
+            --ink-2: #1d2f4f;               /* 正文 */
+            --muted: #5a6a86;               /* 图注、次要文字 */
+            --muted-2: #3e4d68;             /* 入口格文字、表头 */
+            --line: rgba(11, 29, 58, .10);
+            --line-strong: rgba(11, 29, 58, .16);
+            --fill: rgba(11, 29, 58, .035);
+            --thead: #f6f7fa;
+            --shadow: 0 1px 0 rgba(11, 29, 58, .04), 0 10px 30px -18px rgba(11, 29, 58, .25);
+
+            --accent: #5b7cf0;              /* 品牌色：首屏高亮词、品牌标，只做大字和图形 */
+            --accent-ink: #3454d9;          /* 加深一档：小字、编号圆底，白字压得住 */
+            --reveal: #3f7cff;
+            --dot: #2fe0d0;                 /* 按钮上的小圆点 */
+
+            --panel: #0e1f3d;               /* 深色面板（闪电说里的操作） */
+            --panel-line: rgba(255, 255, 255, .12);
+            --panel-text: rgba(255, 255, 255, .74);
+            --panel-chip: rgba(255, 255, 255, .16);
+            --panel-code: rgba(255, 255, 255, .12);
+
+            --success: #08706a; --success-bg: #eef9f7; --success-line: #bfe4df;
+            --info: #3454d9;    --info-bg: #f2f5ff;    --info-line: #c9d4fb;
+            --warn: #9a5206;    --warn-bg: #fff6ec;    --warn-line: #f1d7b4;
+            --danger: #b42830;  --danger-bg: #fff1f1;  --danger-line: #f2c7c9;
+            --danger-soft: #ff9a9a;          /* 深色面板上的红序号 */
+
+            --code-bg: #f2f4f8;
+
+            --font-display: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-body: var(--font-display);
+            --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+
+            --gut: clamp(20px, 5.7vw, 82px); /* 页面左右留白 */
+            --measure: 760px;                /* 正文行宽 */
+            --r-sm: 8px;
+            --r-md: 14px;
+            --r-lg: 20px;
+            --r-pill: 999px;
+            --ease: cubic-bezier(.22, .7, .2, 1);
+            --t-fast: 150ms;
+            --t-med: 300ms;
+            --nav-h: 60px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+        html, body { background: var(--bg); }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.8;
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.65;
+            color: var(--ink-2);
+            overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
+        ::selection { background: var(--dot); color: var(--ink); }
+        a { color: inherit; text-decoration: none; }
+        strong { font-weight: 600; color: var(--ink); }
+        img { max-width: 100%; }
+        :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 40px 20px 80px;
-        }
+        /* ===== 背景：碗形光晕（画在小画布上再拉大） ===== */
+        .atmo { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--bg); }
+        .atmo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        main { position: relative; z-index: 1; }
 
-        /* Hero */
-        .hero {
-            text-align: center;
-            padding: 60px 0 50px;
-        }
-        .hero h1 {
-            font-size: 2em;
-            font-weight: 700;
-            margin-bottom: 16px;
-            background: linear-gradient(135deg, var(--accent-light), var(--green));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .hero p {
-            color: var(--text-secondary);
-            font-size: 1.05em;
-            max-width: 500px;
-            margin: 0 auto;
-        }
-        .hero .tag {
-            display: inline-block;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 4px 14px;
-            font-size: 0.85em;
-            color: var(--accent-light);
-            margin-top: 16px;
-        }
-
-        /* Flow */
-        .flow {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin: 30px 0 50px;
-            flex-wrap: wrap;
-        }
-        .flow-item {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 18px;
-            font-size: 0.9em;
-            text-align: center;
-        }
-        .flow-arrow { color: var(--accent-light); font-size: 1.2em; }
-
-        /* Nav */
+        /* ===== 浮动药丸导航 ===== */
         .nav {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 40px;
-            position: sticky;
-            top: 0;
-            background: var(--bg);
-            padding: 16px 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--border);
+            position: fixed; z-index: 50; top: 20px; top: calc(20px + env(safe-area-inset-top));
+            left: var(--gut); right: var(--gut); height: var(--nav-h);
+            display: flex; align-items: center; padding: 0 10px 0 22px;
+            background: var(--bg); border-radius: var(--r-pill); box-shadow: var(--shadow);
+            opacity: 0; transform: translateY(-8px);
+            animation: navin .9s var(--ease) .15s forwards;
         }
-        .nav a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.88em;
-            padding: 6px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            transition: all 0.2s;
+        @keyframes navin { to { opacity: 1; transform: none; } }
+        .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 500; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+        .brand svg { width: 22px; height: 22px; flex: none; }
+        .nav-links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 31px; }
+        .nav-links a { font-size: 14px; font-weight: 500; letter-spacing: .02em; color: var(--ink); opacity: .92; padding: 12px 0; transition: opacity var(--t-fast); white-space: nowrap; }
+        .nav-right { margin-left: auto; display: flex; align-items: center; }
+        .nav-text { font-size: 14px; font-weight: 500; letter-spacing: .02em; color: var(--ink); padding: 12px 14px; transition: opacity var(--t-fast), padding var(--t-med) var(--ease); white-space: nowrap; }
+        .navcta {
+            width: 42px; height: 42px; overflow: hidden; border-radius: var(--r-pill);
+            margin-left: -42px; transform: scale(0); transform-origin: 100% 50%;
+            transition: transform .35s var(--ease), width .65s var(--ease) .22s, margin .35s var(--ease);
         }
-        .nav a:hover {
-            color: var(--text);
-            border-color: var(--accent);
-            background: rgba(108, 92, 231, 0.1);
-        }
+        .navcta .btn { width: 142px; justify-content: center; }
+        .navcta .lbl { opacity: 0; transition: opacity .4s; transition-delay: 0s; }
+        .nav.on .navcta { width: 142px; margin-left: 16px; transform: scale(1); }
+        .nav.on .navcta .lbl { opacity: 1; transition-delay: .45s; }
+        .nav.on .nav-text { padding-right: 0; }
 
-        /* Section */
-        .section {
-            margin-bottom: 50px;
-            scroll-margin-top: 80px;
+        /* ===== 按钮：小圆点，悬停长成圆圈托出箭头 ===== */
+        .btn {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            height: 42px; padding: 0 46px 0 18px; border-radius: var(--r-pill);
+            background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 500; letter-spacing: .02em; white-space: nowrap;
         }
+        .btn .dot {
+            position: absolute; right: 16px; top: 50%; margin-top: -5px; width: 10px; height: 10px; border-radius: 50%;
+            background: var(--dot); box-shadow: 0 0 10px rgba(47, 224, 208, .7);
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: width .24s var(--ease), height .24s var(--ease), margin .24s var(--ease), right .24s var(--ease), box-shadow .24s;
+        }
+        .btn .dot svg { width: 12px; height: 12px; opacity: 0; transform: translateX(-4px); transition: opacity .18s .05s, transform .18s .05s; }
+        .btn svg path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .btn:focus-visible .dot { width: 32px; height: 32px; margin-top: -16px; right: 5px; box-shadow: none; }
+        .btn:focus-visible .dot svg { opacity: 1; transform: none; }
+        .btn.lg { height: 62px; padding: 0 62px 0 28px; font-size: 17px; }
+        .btn.lg .dot { width: 14px; height: 14px; margin-top: -7px; right: 24px; }
+        .btn.lg .dot svg { width: 16px; height: 16px; }
+        .btn.lg:focus-visible .dot { width: 48px; height: 48px; margin-top: -24px; right: 7px; }
+
+        /* ===== 首屏 ===== */
+        .hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; }
+        .hero > * { position: absolute; }
+        .hero h1 {
+            top: 21.5vh; left: var(--gut); right: var(--gut);
+            font-family: var(--font-display); font-weight: 500; font-size: clamp(34px, 4.65vw, 70px);
+            line-height: 1.08; letter-spacing: -.02em; color: var(--ink);
+        }
+        .hero h1 .line { display: block; white-space: nowrap; }
+        .hero h1 .hl { color: var(--accent); }
+        .hero h1 .w { display: inline-block; white-space: nowrap; }
+        .hero h1 .c { display: inline-block; }
+        .trust { top: 58vh; left: var(--gut); right: auto; max-width: calc(50% - var(--gut) - 24px); font-size: clamp(15px, 1.28vw, 19px); letter-spacing: -.005em; color: var(--ink-2); text-wrap: balance; }
+        .hero .btn.lg { left: var(--gut); bottom: 7.5vh; }
+        .fade-up { opacity: 0; transform: translateY(14px); }
+        body.ready .fade-up { animation: fu .9s var(--ease) forwards; animation-delay: var(--d); }
+        @keyframes fu { to { opacity: 1; transform: none; } }
+
+        /* 首屏右下的入口格（4 列 × 2 行） */
+        .jumps {
+            right: 0; width: 50%; top: 55vh; bottom: 0;
+            display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr;
+        }
+        .jump {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+            color: var(--muted-2); border-left: 1px solid var(--line);
+            transition: background-color var(--t-fast), color var(--t-fast);
+        }
+        .jump:nth-child(n+5) { border-top: 1px solid var(--line); }
+        .jump svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .jump span { font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+        .jump .short { display: none; }
+
+        /* ===== 正文（白底盖住光晕） ===== */
+        .paper { position: relative; background: var(--bg); }
+        .paper > * { max-width: calc(var(--measure) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
+
+        /* 流程条 */
+        .flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 12px; padding-top: 34px; }
+        .flow-item { border: 1px solid var(--line-strong); border-radius: var(--r-pill); padding: 9px 18px; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: var(--ink); background: var(--bg); }
+        .flow svg { width: 14px; height: 14px; fill: none; stroke: var(--accent-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+        .flow .last { color: var(--accent-ink); border-color: var(--accent); }
+        .flow + .section { margin-top: 44px; }
+
+        /* ===== 章节 ===== */
+        .section { margin-bottom: 60px; scroll-margin-top: calc(var(--nav-h) + 44px); }
         .section h2 {
-            font-size: 1.4em;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            display: flex; align-items: center; gap: 14px; margin-bottom: 22px; padding-bottom: 14px;
+            border-bottom: 1px solid var(--line); text-wrap: balance;
+            font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; color: var(--ink);
         }
         .section h2 .step {
-            background: var(--accent);
-            color: #fff;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75em;
-            flex-shrink: 0;
+            flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-ink); color: var(--bg);
+            display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; letter-spacing: 0;
         }
+        .section h2 .step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         .section h3 {
-            font-size: 1.1em;
-            margin: 24px 0 12px;
-            color: var(--accent-light);
+            display: flex; align-items: center; gap: 10px; margin: 30px 0 12px; text-wrap: balance;
+            font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; color: var(--ink);
+            scroll-margin-top: calc(var(--nav-h) + 44px);
         }
+        .section h3::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); }
+        .section p { margin: 12px 0; }
+        .section > h3:first-child, .section > p:first-child { margin-top: 0; }
 
-        /* Card */
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px 24px;
-            margin: 16px 0;
-        }
-        .card-tip {
-            border-left: 3px solid var(--green);
-        }
-        .card-warn {
-            border-left: 3px solid var(--orange);
-        }
-        .card-label {
-            font-size: 0.8em;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-        }
-        .card-tip .card-label { color: var(--green); }
-        .card-warn .card-label { color: var(--orange); }
+        /* 正文链接：藏青加下划线，悬停变品牌色 */
+        .paper a.t { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: color var(--t-fast), text-decoration-color var(--t-fast); }
 
-        /* List */
-        ol, ul {
-            padding-left: 0;
-            list-style: none;
-            counter-reset: step;
-        }
-        ol li {
-            counter-increment: step;
-            padding: 8px 0 8px 40px;
-            position: relative;
-        }
+        /* 步骤列表 */
+        ol, ul { list-style: none; }
+        ol { counter-reset: step; }
+        ol li { counter-increment: step; position: relative; padding: 14px 0 14px 44px; }
         ol li::before {
-            content: counter(step);
-            position: absolute;
-            left: 0;
-            top: 8px;
-            background: var(--accent);
-            color: #fff;
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75em;
-            font-weight: 600;
+            content: counter(step); position: absolute; left: 0; top: 13px; width: 28px; height: 28px; border-radius: 50%;
+            background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 600;
+            display: inline-flex; align-items: center; justify-content: center;
         }
-        ul li {
-            padding: 6px 0 6px 20px;
-            position: relative;
-        }
-        ul li::before {
-            content: "›";
-            position: absolute;
-            left: 4px;
-            color: var(--accent-light);
-            font-weight: 700;
-        }
+        ol li + li { border-top: 1px solid var(--line); }
+        ol li::marker { content: ""; }
+        ul li { position: relative; padding: 5px 0 5px 20px; }
+        ul li::before { content: ""; position: absolute; left: 4px; top: .68em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
-        /* Link */
-        a {
-            color: var(--accent-light);
-            text-decoration: none;
-        }
-        a:hover { text-decoration: underline; }
+        /* 截图 */
+        .shot { margin: 14px 0 0; }
+        .shot a { display: block; border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; background: var(--bg); box-shadow: var(--shadow); }
+        .shot img { display: block; width: 100%; height: auto; }
+        .shot figcaption { font-size: 13px; line-height: 1.6; color: var(--muted); margin-top: 8px; }
+        .shot figcaption b { color: var(--danger); font-weight: 600; }
 
-        /* Code */
+        /* 提示卡：浅色底 + 同色圆点标签 */
+        .card { border-radius: var(--r-lg); padding: 18px 22px; margin: 18px 0; font-size: 15px; line-height: 1.7; background: var(--x-bg); border: 1px solid var(--x-line); }
+        .card-tip { --x: var(--success); --x-bg: var(--success-bg); --x-line: var(--success-line); }
+        .card-info { --x: var(--info);    --x-bg: var(--info-bg);    --x-line: var(--info-line); }
+        .card-warn { --x: var(--warn);    --x-bg: var(--warn-bg);    --x-line: var(--warn-line); }
+        .card-risk { --x: var(--danger);  --x-bg: var(--danger-bg);  --x-line: var(--danger-line); }
+        .card-plain { --x: var(--muted-2); --x-bg: var(--bg); --x-line: var(--line-strong); }
+        .card-label { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--x); text-wrap: balance; }
+        .card-label::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        .card ul { margin-top: 6px; }
+        .card :not(pre) > code { background: var(--bg); border-color: var(--x-line); }
+        .card-plain ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; margin-top: 0; }
+
+        /* ===== 为什么用：说话和打字的速度对比 ===== */
+        .why { padding-top: 60px; margin-bottom: 6px; }
+        .why .statement {
+            max-width: 16em; margin: 0 0 30px; text-wrap: balance;
+            font-family: var(--font-display); font-size: clamp(26px, 3vw, 42px); font-weight: 500; line-height: 1.22; letter-spacing: -.02em; color: var(--ink);
+        }
+        .why .statement .hl { color: var(--accent); }
+        .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 18px; }
+        .v-card { display: flex; flex-direction: column; margin: 0; padding: 22px 24px; }
+        .v-card.is-hi { --x: var(--accent-ink); }
+        .v-num { font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 48px); font-weight: 500; line-height: 1.05; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .v-num small { margin-left: 8px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+        .card .v-note { margin: 8px 0 18px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+        .v-bar { display: block; margin-top: auto; height: 6px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+        .v-bar span { display: block; width: var(--w); height: 100%; border-radius: inherit; background: var(--x); }
+        .why .src { margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+        /* 邀请活动：两张卡，电脑并排、手机竖排 */
+        .section p.invite-note { margin: 0 0 16px; font-size: 15px; line-height: 1.7; }
+        .invites { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .card.invite { margin: 0; }
+        .card.invite .card-label { margin-bottom: 10px; }
+        .card.invite p { margin: 10px 0 0; text-wrap: pretty; }
+        .card.invite p:first-of-type { margin-top: 0; }
+
+        /* 代码和地址 */
+        code { font-family: var(--font-mono); }
+        :not(pre) > code { font-size: .88em; display: inline; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: var(--ink); overflow-wrap: anywhere; }
+        .pre-wrap { position: relative; margin: 16px 0; }
         pre {
-            background: var(--code-bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
-            overflow-x: auto;
-            font-size: 0.88em;
-            line-height: 1.6;
-            margin: 12px 0;
+            background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--r-md);
+            padding: 20px 20px; font-family: var(--font-mono); font-size: 14px; line-height: 1.65; color: var(--ink);
+            white-space: pre; overflow: auto;
         }
-        code {
-            font-family: "SF Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+        .copy {
+            position: absolute; top: 10px; right: 10px; height: 32px; padding: 0 14px 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+            background: var(--bg); color: var(--ink); font: 500 13px/1 var(--font-body); letter-spacing: .02em; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px; transition: background-color var(--t-fast), border-color var(--t-fast);
         }
-        :not(pre) > code {
-            background: var(--code-bg);
-            border: 1px solid var(--border);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.88em;
-        }
+        .copy::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); transition: background-color var(--t-fast); }
+        .copy.done { border-color: var(--success); color: var(--success); }
+        .copy.done::before { background: var(--success); }
 
-        /* Table */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 16px 0;
-            font-size: 0.92em;
-        }
-        th, td {
-            padding: 10px 14px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-        th {
-            color: var(--accent-light);
-            font-weight: 600;
-            font-size: 0.88em;
-        }
+        /* 表格 */
+        .tbl-wrap { margin: 16px 0; border: 1px solid var(--line); border-radius: var(--r-md); overflow-x: auto; }
+        table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
+        th, td { padding: 12px 16px; text-align: left; vertical-align: top; }
+        th { background: var(--thead); color: var(--muted-2); font-size: 13px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+        td { border-top: 1px solid var(--line); }
+        td code { overflow-wrap: anywhere; }
+        .t-addr td:first-child { width: 56%; }   /* 网址列留够宽，桌面上一行放得下 */
+        .st { display: inline-flex; align-items: flex-start; gap: 6px; font-weight: 500; }
+        .st svg { flex: none; width: 16px; height: 16px; margin-top: 4px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .st-ok { color: var(--success); }
+        .st-mid { color: var(--warn); }
+        .st-no { color: var(--danger); }
 
-        /* FAQ */
-        .faq-item {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            margin: 10px 0;
-            overflow: hidden;
+        /* 深色面板：闪电说里的操作 */
+        .panel {
+            background: var(--panel); color: var(--bg); border-radius: var(--r-lg);
+            margin: 22px calc(var(--gut) * -1 + 12px) 26px; padding: 24px clamp(18px, 4vw, 44px) 28px;
         }
+        .panel-tag { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 6px; padding-left: 14px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--panel-text); }
+        .panel-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+        .panel ol { position: relative; }
+        .panel ol::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--panel-line); }
+        .panel ol li { padding-left: 58px; }
+        .panel ol li::before { left: 14px; background: var(--panel-chip); }
+        .panel ol li + li { border-top-color: var(--panel-line); }
+        .panel strong { color: var(--bg); }
+        .panel :not(pre) > code { background: var(--panel-code); border-color: transparent; color: var(--bg); }
+        .panel a.t { color: var(--bg); text-decoration-color: var(--panel-line); }
+        .panel .shot { margin: 22px 0 0; }
+        .panel .shot a { border-color: rgba(255, 255, 255, .18); box-shadow: none; }
+        .panel .shot figcaption { color: var(--panel-text); }
+        .panel .shot figcaption b { color: var(--danger-soft); }
+
+        /* 常见问题 */
+        .faq-item { border: 1px solid var(--line); border-radius: var(--r-md); margin: 10px 0; background: var(--bg); overflow: hidden; scroll-margin-top: calc(var(--nav-h) + 44px); }
         .faq-q {
-            padding: 14px 18px;
-            cursor: pointer;
-            font-weight: 600;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: background 0.2s;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%;
+            padding: 16px 20px; border: 0; background: none; cursor: pointer; text-align: left;
+            font: 600 16px/1.5 var(--font-body); color: var(--ink);
+            transition: background-color var(--t-fast);
         }
-        .faq-q:hover { background: rgba(108, 92, 231, 0.05); }
-        .faq-q::after { content: "+"; color: var(--accent-light); font-size: 1.2em; }
-        .faq-q.active::after { content: "−"; }
-        .faq-a {
-            padding: 0 18px;
-            max-height: 0;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            color: var(--text-secondary);
-        }
-        .faq-a.open {
-            padding: 0 18px 16px;
-            max-height: 300px;
-        }
+        .faq-q svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--accent-ink); stroke-width: 1.6; stroke-linecap: round; transition: transform .2s var(--ease); }
+        .faq-q[aria-expanded="true"] svg { transform: rotate(45deg); }
+        .faq-a { max-height: 0; overflow: hidden; transition: max-height var(--t-med) var(--ease); }
+        .faq-a > div { padding: 0 20px 18px; }
+        .faq-a ul li::before { background: var(--muted-2); }
+        .faq-a .tbl-wrap { margin: 6px 0 0; }
 
-        /* Footer */
+        /* 页脚 */
         .footer {
-            text-align: center;
-            padding: 40px 0 0;
-            border-top: 1px solid var(--border);
-            color: var(--text-secondary);
-            font-size: 0.85em;
+            max-width: none;
+            margin-top: 64px; padding: 44px var(--gut) calc(36px + env(safe-area-inset-bottom)); text-align: center;
+            background: var(--panel); color: var(--panel-text); font-size: 14px;
         }
-        .footer a { margin: 0 8px; }
+        .footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
+        .footer a { color: var(--bg); opacity: .92; transition: opacity var(--t-fast); }
+        .footer p { margin-top: 10px; font-size: 13px; letter-spacing: .01em; }
 
-        @media (max-width: 600px) {
-            .hero h1 { font-size: 1.5em; }
-            .container { padding: 20px 16px 60px; }
-            .nav { gap: 6px; }
-            .nav a { font-size: 0.8em; padding: 5px 10px; }
-            .flow { gap: 8px; }
+        /* 悬停效果只给有鼠标的设备：触屏上点一下悬停态会一直粘着 */
+        @media (hover: hover) {
+            .nav-links a:hover, .nav-text:hover, .footer a:hover { opacity: .55; }
+            .btn:hover .dot { width: 32px; height: 32px; margin-top: -16px; right: 5px; box-shadow: none; }
+            .btn:hover .dot svg { opacity: 1; transform: none; }
+            .btn.lg:hover .dot { width: 48px; height: 48px; margin-top: -24px; right: 7px; }
+            .jump:hover { background: var(--fill); color: var(--ink); }
+            .paper a.t:hover { color: var(--accent-ink); text-decoration-color: var(--accent); }
+            .panel a.t:hover { color: var(--bg); text-decoration-color: var(--bg); }
+            .copy:hover { background: var(--fill); border-color: var(--accent); }
+            .faq-q:hover { background: var(--fill); }
+        }
+
+        /* ===== 平板和手机 ===== */
+        @media (max-width: 1000px) {
+            :root { --nav-h: 54px; }
+            .nav { top: 12px; top: calc(12px + env(safe-area-inset-top)); padding: 0 8px 0 16px; }
+            .nav-links { display: none; }
+            .brand { font-size: 15px; gap: 7px; }
+            .brand svg { width: 20px; height: 20px; }
+            .nav-text { padding: 12px 8px 12px 10px; font-size: 13px; }
+            .navcta { width: 38px; height: 38px; margin-left: -38px; }
+            .navcta .btn { width: 112px; height: 38px; font-size: 13px; padding-right: 40px; }
+            .nav.on .navcta { width: 112px; margin-left: 6px; }
+            .hero { min-height: 600px; }
+            .hero h1 { top: calc(15vh + env(safe-area-inset-top)); font-size: clamp(26px, 7.3vw, 34px); line-height: 1.2; }
+            .hero h1 .line { white-space: normal; }
+            .trust { top: 40vh; max-width: none; font-size: 15px; }
+            .hero .btn.lg { bottom: 6vh; height: 56px; font-size: 16px; }
+            .jumps { left: 0; width: 100%; top: 50vh; bottom: 20vh; padding: 0 var(--gut); }
+            .jump { gap: 7px; }
+            .jump svg { width: 20px; height: 20px; }
+            .jump span { font-size: 12px; }
+            .jump .long { display: none; }
+            .jump .short { display: inline; }
+            .flow { flex-direction: column; gap: 8px; padding-top: 26px; }
+            .flow svg { transform: rotate(90deg); }
+            .section { margin-bottom: 48px; }
+            .section h2 { font-size: 21px; gap: 12px; }
+            .section h3 { font-size: 18px; }
+            .card { padding: 16px 18px; border-radius: var(--r-md); }
+            .card-plain ul { grid-template-columns: 1fr; }
+            .why { padding-top: 48px; margin-bottom: 6px; }
+            .why .statement { margin-bottom: 22px; font-size: clamp(24px, 6.6vw, 30px); }
+            .versus { gap: 10px; margin-bottom: 14px; }
+            .v-card { padding: 16px 14px; }
+            .v-num { font-size: clamp(24px, 6.9vw, 30px); }
+            .v-num small { display: block; margin: 6px 0 0; font-size: 13px; }
+            .card .v-note { margin-bottom: 14px; font-size: 13px; }
+            ol li { padding-left: 40px; }
+            pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 18px 16px; font-size: 14px; }
+            .panel { padding: 20px 16px 22px; }
+            .panel ol li { padding-left: 50px; }
+            table { min-width: 0; font-size: 14px; }               /* 手机上两列都在屏内，不用横着滑 */
+            th, td { padding: 10px 12px; }
+            th { white-space: normal; }
+            .t-addr td:first-child { width: 50%; }
+            .faq-q { padding: 15px 16px; font-size: 15px; }
+            .faq-a > div { padding: 0 16px 16px; }
+        }
+        /* 窄屏：邀请卡竖排 */
+        @media (max-width: 640px) {
+            .invites { grid-template-columns: 1fr; gap: 12px; }
+        }
+        @media (max-width: 370px) {
+            .nav-text { display: none; }
+        }
+
+        /* ===== 系统开了「减少动效」 ===== */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .nav, .fade-up { animation: none; opacity: 1; transform: none; }
+            .navcta, .navcta .lbl, .btn .dot, .btn .dot svg, .faq-a, .faq-q svg { transition: none; }
+            * { scroll-behavior: auto; }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <!-- Hero -->
-    <div class="hero">
-        <h1>闪电说 + 豆包 2.0 语音接入教程</h1>
-        <p>用语音替代打字，输入速度提升 4 倍，准确率更高</p>
-        <span class="tag">全程免费</span>
-    </div>
+<div class="atmo"><canvas id="bg" width="96" height="60" aria-hidden="true"></canvas></div>
 
-    <!-- Flow -->
-    <div class="flow">
-        <div class="flow-item">按下快捷键</div>
-        <span class="flow-arrow">→</span>
-        <div class="flow-item">开始说话</div>
-        <span class="flow-arrow">→</span>
-        <div class="flow-item">豆包 2.0 识别</div>
-        <span class="flow-arrow">→</span>
-        <div class="flow-item">AI 润色（可选）</div>
-        <span class="flow-arrow">→</span>
-        <div class="flow-item">文字输入</div>
-    </div>
-
-    <!-- Nav -->
-    <div class="nav">
-        <a href="#step1">1. 安装闪电说</a>
-        <a href="#step2">2. 获取 API Key</a>
-        <a href="#step3">3. 配置接入</a>
-        <a href="#step4">4. AI 润色</a>
+<header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="闪电说 × 豆包 2.0 教程，回到顶部">
+        <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="var(--accent)"/><path d="M5 10.2c2.3-1.6 4.7-1.6 7 0s4.7 1.6 7 0" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"/><path d="M5 14.2c2.3-1.6 4.7-1.6 7 0s4.7 1.6 7 0" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>闪电说 × 豆包 2.0</span>
+    </a>
+    <nav class="nav-links" aria-label="教程步骤">
+        <a href="#step1">下载闪电说</a>
+        <a href="#step2">取豆包 Key</a>
+        <a href="#step3">配进闪电说</a>
+        <a href="#step4">AI 润色</a>
         <a href="#faq">常见问题</a>
-        <a href="#links">参考链接</a>
-    </div>
-
-    <!-- Step 1 -->
-    <div class="section" id="step1">
-        <h2><span class="step">1</span> 下载安装闪电说</h2>
-
-        <ol>
-            <li>访问官网 <a href="https://shandianshuo.cn/" target="_blank">shandianshuo.cn</a>，下载对应系统版本（Windows / macOS 正式版；安卓 / iOS / 鸿蒙 / Linux 为内测版）</li>
-            <li>安装并打开，按引导开启麦克风、辅助功能权限</li>
-            <li>首次启动自动下载本地语音模型（约 800M），下载完即可使用；下载失败可参照 <a href="https://shandianshuo.cn/docs/faq/local-speech-model-install" target="_blank">官方手动安装教程</a></li>
-        </ol>
-
-        <h3>认识快捷键</h3>
-        <p>闪电说默认用<strong>一个统一快捷键</strong>：<strong>短按</strong>是「直接说」（语音输入），<strong>长按</strong>是「帮我说」（结合屏幕上下文帮你写回复）。具体是哪个键，不同系统、不同用户可能不一样，<strong>以闪电说首页顶部显示的为准</strong>。</p>
-        <div class="card card-tip">
-            <div class="card-label">提示</div>
-            经常误触或和其他软件冲突，可以到 设置 里更换快捷键，改完回首页看顶部提示是否更新。
+    </nav>
+    <div class="nav-right">
+        <a class="nav-text" href="#links">参考链接</a>
+        <div class="navcta">
+            <a class="btn" href="#step1" id="nextBtn"><span class="lbl">下一步</span><span class="dot"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></a>
         </div>
     </div>
+</header>
 
-    <!-- Step 2 -->
-    <div class="section" id="step2">
-        <h2><span class="step">2</span> 获取豆包 2.0 API Key</h2>
+<main id="top">
 
-        <div class="card card-warn">
-            <div class="card-label">注意</div>
-            火山引擎的 API 服务要<strong>先完成实名认证</strong>才能开通，没认证的先按页面提示认证。
+    <!-- 首屏 -->
+    <section class="hero" id="hero" aria-label="教程简介">
+        <h1 id="h1"><span class="line">闪电说接上 <span class="hl">豆包 2.0</span>，</span> <span class="line">说话就能打字</span></h1>
+        <p class="trust fade-up" style="--d:1.15s">豆包流式语音识别 2.0 · 后付费 1 元/小时</p>
+        <a class="btn lg fade-up" style="--d:1.3s" href="#step1">开始配置<span class="dot"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></a>
+        <nav class="jumps" aria-label="快速入口">
+            <a class="jump fade-up" style="--d:1.25s" href="#step1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg><span class="long">下载闪电说</span><span class="short">下载</span></a>
+            <a class="jump fade-up" style="--d:1.32s" href="#step2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15.5" r="3.5"/><path d="M10.5 13 19 4.5"/><path d="m15.5 8 2.5 2.5"/><path d="m18 5.5 2 2"/></svg><span class="long">取豆包 Key</span><span class="short">取 Key</span></a>
+            <a class="jump fade-up" style="--d:1.39s" href="#step3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="var(--bg)"/><circle cx="15" cy="12" r="2.2" fill="var(--bg)"/><circle cx="7.5" cy="17" r="2.2" fill="var(--bg)"/></svg><span class="long">配进闪电说</span><span class="short">配置</span></a>
+            <a class="jump fade-up" style="--d:1.46s" href="#step3-test"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg><span class="long">试说一句</span><span class="short">测试</span></a>
+            <a class="jump fade-up" style="--d:1.42s" href="#step4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 15.5 8.5"/><path d="m17 4 .9 2.1L20 7l-2.1.9L17 10l-.9-2.1L14 7l2.1-.9z"/><path d="m6.5 5 .6 1.4L8.5 7l-1.4.6L6.5 9l-.6-1.4L4.5 7l1.4-.6z"/></svg><span class="long">开 AI 润色</span><span class="short">润色</span></a>
+            <a class="jump fade-up" style="--d:1.49s" href="#s42"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-7"/><path d="M12 13 6 6"/><path d="m12 13 6-7"/><circle cx="6" cy="5" r="1.5"/><circle cx="18" cy="5" r="1.5"/></svg><span class="long">两种做法</span><span class="short">做法</span></a>
+            <a class="jump fade-up" style="--d:1.56s" href="#faq-cost"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 7 3.5 5 3.5-5"/><path d="M12 12v5"/><path d="M9.5 13.5h5M9.5 15.5h5"/></svg><span class="long">要花多少钱</span><span class="short">价格</span></a>
+            <a class="jump fade-up" style="--d:1.63s" href="#faq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.5a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.6"/><path d="M12 16.3v.2"/></svg><span class="long">常见问题</span><span class="short">问答</span></a>
+        </nav>
+    </section>
+
+    <div class="paper">
+
+        <!-- 为什么用 -->
+        <section class="section why" id="why" data-od-id="why">
+            <h2><span class="step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5v3M6 4.5v7M9 2.8v10.4M12 5.5v5M14.5 7.2v1.6"/></svg></span>为什么用语音输入</h2>
+
+            <p class="statement">正常说话，大约比打字快 <span class="hl">3 倍</span>。</p>
+
+            <div class="versus">
+                <div class="card card-plain v-card">
+                    <div class="card-label">打字</div>
+                    <div class="v-num">40~60<small>字/分钟</small></div>
+                    <p class="v-note">普通人用拼音打字</p>
+                    <span class="v-bar" aria-hidden="true"><span style="--w: 33.3%"></span></span>
+                </div>
+                <div class="card card-plain v-card is-hi">
+                    <div class="card-label">说话</div>
+                    <div class="v-num">150~200<small>字/分钟</small></div>
+                    <p class="v-note">日常聊天说话</p>
+                    <span class="v-bar" aria-hidden="true"><span style="--w: 100%"></span></span>
+                </div>
+            </div>
+
+            <div class="card card-info">
+                <div class="card-label">配上豆包 2.0 之后</div>
+                <ul>
+                    <li><strong>边说边出字</strong>：流式识别，话没说完，字已经上屏</li>
+                    <li><strong>中英混说、带方言口音、环境有点吵</strong>：官方称都能识别</li>
+                    <li><strong>按量后付费，1 元/小时</strong>：说满一个小时才一块钱</li>
+                </ul>
+            </div>
+
+            <p class="src">速度是公开资料里的常见估计（打字 40~60、日常说话 150~200、演讲朗读约 240 字/分钟），因人而异；识别能力来自火山引擎官方说法。</p>
+        </section>
+
+        <!-- 它是怎么工作的 -->
+        <div class="flow" aria-label="工作流程">
+            <span class="flow-item">按下快捷键</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h9M8 3.5 11.5 7 8 10.5"/></svg>
+            <span class="flow-item">开始说话</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h9M8 3.5 11.5 7 8 10.5"/></svg>
+            <span class="flow-item">豆包 2.0 识别</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h9M8 3.5 11.5 7 8 10.5"/></svg>
+            <span class="flow-item">AI 润色（可选）</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h9M8 3.5 11.5 7 8 10.5"/></svg>
+            <span class="flow-item last">文字输入</span>
         </div>
 
-        <h3>2.1 开通流式语音识别 2.0</h3>
-        <ol>
-            <li>登录 <a href="https://console.volcengine.com/speech/new" target="_blank">新版豆包语音控制台</a>，进入「开通管理」，确认上方选中<strong>大模型</strong></li>
-            <li>搜索「流式语音识别」，找到<strong>流式语音识别 2.0</strong>，点右侧「开通」。<strong>不要选下面的 1.0</strong>，闪电说新版接入用的是 2.0</li>
-            <li>在该能力的控制台页面点<strong>「试用」</strong>领取免费额度：<strong>20 小时，有效期半年</strong>。额度用完、试用到期或开通正式版后失效，之后按量计费</li>
-        </ol>
+        <!-- 第 1 步 -->
+        <section class="section" id="step1" data-od-id="step1">
+            <h2><span class="step">1</span> 下载安装闪电说</h2>
 
-        <h3>2.2 复制 API Key</h3>
-        <ol>
-            <li>点左侧「API Key」，或直接打开 <a href="https://console.volcengine.com/speech/new/setting/apikeys?projectName=default" target="_blank">API Key 管理页面</a></li>
-            <li>页面通常已经自动生成一条默认 Key，也可以点「创建 API Key」新建一条</li>
-            <li>点密钥旁边的<strong>眼睛图标</strong>，再复制完整的 API Key</li>
-        </ol>
+            <ol>
+                <li>访问官网 <a class="t" href="https://shandianshuo.cn/" target="_blank">shandianshuo.cn</a>，下载对应系统的版本（Windows / macOS 正式版；安卓 / iOS / 鸿蒙 / Linux 为内测版）。Windows 直接点黑色的「下载 Windows 版」按钮
+                <figure class="shot">
+                    <a href="img/01_官网下载.webp" target="_blank"><img src="img/01_官网下载.webp" alt="闪电说官网首页，红框圈住黑色的「下载 Windows 版」按钮" loading="lazy"></a>
+                    <figcaption>红框：点「下载 Windows 版」。<b>截图看不清就点图看原图</b></figcaption>
+                </figure>
+                </li>
+                <li>双击下载好的安装包（文件名形如 <code>shandianshuo_0.8.3_x64-setup.exe</code>，约 37 MB），按引导开启麦克风、辅助功能权限
+                <figure class="shot">
+                    <a href="img/02_安装包.webp" target="_blank"><img src="img/02_安装包.webp" alt="资源管理器里下载好的安装包，红框圈住文件名 shandianshuo_0.8.3_x64-setup.exe" loading="lazy"></a>
+                    <figcaption>红框：下载好的安装包，双击它</figcaption>
+                </figure>
+                </li>
+                <li>首次启动自动下载本地语音模型（约 800M），下载完即可使用；下载失败可参照 <a class="t" href="https://shandianshuo.cn/docs/faq/local-speech-model-install" target="_blank">官方手动安装教程</a></li>
+            </ol>
 
-        <div class="card card-tip">
-            <div class="card-label">提示</div>
-            API Key 相当于账号密码，不要发给别人，也不要放进公开文档、聊天记录或截图。
-        </div>
-    </div>
+            <h3>认识快捷键</h3>
+            <p>闪电说默认用<strong>一个统一快捷键</strong>：<strong>短按</strong>是「直接说」（语音输入），<strong>长按</strong>是「帮我说」（结合屏幕上下文帮你写回复）。具体是哪个键，不同系统、不同用户可能不一样，<strong>以闪电说首页顶部显示的为准</strong>。</p>
+            <div class="card card-tip">
+                <div class="card-label">提示</div>
+                经常误触或和其他软件冲突，可以到 设置 里更换快捷键，改完回首页看顶部提示是否更新。
+            </div>
+        </section>
 
-    <!-- Step 3 -->
-    <div class="section" id="step3">
-        <h2><span class="step">3</span> 配置闪电说接入豆包 2.0</h2>
+        <!-- 第 2 步 -->
+        <section class="section" id="step2" data-od-id="step2">
+            <h2><span class="step">2</span> 获取豆包 2.0 API Key</h2>
 
-        <ol>
-            <li>打开闪电说的<strong>模型页</strong>，在语音识别服务商里找到<strong>火山引擎</strong>，点进去</li>
-            <li><strong>接入版本</strong>选<strong>「新版」</strong>，这时页面只会要求填一个 API Key（选「旧版」会要 App ID 和 Access Token，那是旧版控制台用的）</li>
-            <li>填入第二步复制的 API Key</li>
-            <li>点<strong>「运行速度测试」</strong>，有结果后点<strong>「设为默认模型」</strong></li>
-            <li>回到模型页，确认语音识别模型显示「豆包流式语音识别模型 2.0」，火山引擎卡片右上角是<strong>绿色圆点</strong>，就说明配好了</li>
-        </ol>
+            <div class="card card-warn">
+                <div class="card-label">注意</div>
+                火山引擎的 API 服务要<strong>先完成实名认证</strong>才能开通，没认证的先按页面提示认证。
+            </div>
 
-        <h3>测试</h3>
-        <ol>
-            <li>打开任意能输入文字的地方（记事本、微信都行），把光标点进输入框</li>
-            <li><strong>短按</strong>一次快捷键，看到录音提示后开始说话</li>
-            <li>说完后再<strong>短按</strong>一次，等转写完成，文字会自动输入到当前位置</li>
-        </ol>
+            <h3>2.1 新建一个项目</h3>
+            <p>单独建一个项目给闪电说用，以后查用量、看账单都方便。</p>
+            <ol>
+                <li>打开火山的 <a class="t" href="https://console.volcengine.com/iam/resourcemanage/project" target="_blank">项目管理页面</a>，点右上角「新建项目」
+                <figure class="shot">
+                    <a href="img/03_新建项目.webp" target="_blank"><img src="img/03_新建项目.webp" alt="火山引擎项目管理页面，红框圈住右上角的「新建项目」按钮" loading="lazy"></a>
+                    <figcaption>红框：右上角「新建项目」</figcaption>
+                </figure>
+                </li>
+                <li>填一个项目名称，好认就行（比如 <code>shandianshuo</code>），保存</li>
+            </ol>
 
-        <div class="card card-tip">
-            <div class="card-label">提示</div>
-            闪电说官方的标准：识别耗时 0.6～1 秒属正常，整句话 1 秒内出字。超过就先查代理和网络。
-        </div>
+            <h3>2.2 开通流式语音识别 2.0</h3>
+            <ol>
+                <li>登录 <a class="t" href="https://console.volcengine.com/speech/new" target="_blank">豆包语音控制台</a>，点右上角的项目名，切换到刚建的项目</li>
+                <li>点左侧菜单最下面的「开发者」，再点左下角的「立即购买」
+                <figure class="shot">
+                    <a href="img/04_控制台首页点开发者.webp" target="_blank"><img src="img/04_控制台首页点开发者.webp" alt="豆包语音控制台首页：①右上角的项目切换器（项目名已打码）②左侧菜单最下面的「开发者」" loading="lazy"></a>
+                    <figcaption><b>①</b> 右上角点项目名，切到你刚建的项目　<b>②</b> 左侧最下面点「开发者」</figcaption>
+                </figure>
+                </li>
+                <li>计费方式选<strong>「后付费」</strong>：先使用，按实际用量付费</li>
+                <li>在「语音识别」一栏选<strong>「流式语音识别 2.0」</strong>。闪电说新版接入用的是 2.0，别选成别的</li>
+                <li>下方价目表能看到价格：<strong>1 元/小时</strong>。勾选「我已阅读并同意」，点右下角的开通按钮
+                <figure class="shot">
+                    <a href="img/06_开通选后付费和流式识别.webp" target="_blank"><img src="img/06_开通选后付费和流式识别.webp" alt="开通服务页面：①计费方式选后付费 ②选流式语音识别 2.0 ③价格 1 元/小时 ④勾选同意条款" loading="lazy"></a>
+                    <figcaption><b>①</b> 计费选「后付费」　<b>②</b> 选「流式语音识别 2.0」　<b>③</b> 价格 1 元/小时　<b>④</b> 勾选同意条款</figcaption>
+                </figure>
+                </li>
+            </ol>
 
-        <div class="card card-warn">
-            <div class="card-label">注意</div>
-            如果开了代理（尤其是 TUN 模式），可能导致连接失败或速度很慢。建议先关闭代理测试，确认能正常使用后再开回来。
-        </div>
-    </div>
+            <h3>2.3 复制 API Key</h3>
+            <ol>
+                <li>还是在「开发者」里，进 <a class="t" href="https://console.volcengine.com/speech/new/setting/apikeys" target="_blank">API Key 管理</a>，先确认右上角还是你刚建的项目</li>
+                <li>点密钥旁边的<strong>眼睛图标</strong>，再复制完整的 API Key
+                <figure class="shot">
+                    <a href="img/05_APIKey创建和复制.webp" target="_blank"><img src="img/05_APIKey创建和复制.webp" alt="API Key 管理页面：①「创建 API Key」按钮 ②密钥旁边的眼睛图标（创建时间已打码）" loading="lazy"></a>
+                    <figcaption><b>①</b> 点「创建 API Key」　<b>②</b> 点眼睛图标显示并复制 Key</figcaption>
+                </figure>
+                </li>
+            </ol>
 
-    <!-- Step 4 -->
-    <div class="section" id="step4">
-        <h2><span class="step">4</span> 配置 AI 润色（可选）</h2>
+            <div class="card card-tip">
+                <div class="card-label">提示</div>
+                API Key 相当于账号密码，不要发给别人，也不要放进公开文档、聊天记录或截图。控制台会自动建一条默认 Key，直接用那条也行。
+            </div>
+        </section>
 
-        <p>语音识别的原始文本通常有口语废话、同音字错误、逻辑跳跃。这一步由闪电说的<strong>快速大模型</strong>来完成：短按说完后自动纠错、补标点，并按你选的强度整理成规范书面语。</p>
+        <!-- 第 3 步 -->
+        <section class="section" id="step3" data-od-id="step3">
+            <h2><span class="step">3</span> 配置闪电说接入豆包 2.0</h2>
 
-        <div class="card card-warn">
-            <div class="card-label">先看这个</div>
-            <strong>用智谱 Coding 套餐 Key 接闪电说，不在智谱官方允许的范围内。</strong>智谱官方文档原文：「GLM Coding Plan 仅限在以下官方支持的指定工具与产品环境中使用」「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」，而官方支持清单里没有闪电说。下面的套餐方案能用，但属于<strong>自担风险</strong>：可能被限流、限制权益，也可能哪天直接报余额不足。不想承担这个风险，走方式二（按量 Key）。
-        </div>
+            <div class="panel">
+                <div class="panel-tag">在闪电说里操作</div>
+                <ol>
+                    <li>打开闪电说的<strong>模型页</strong>，在语音识别服务商里找到<strong>火山引擎</strong>，点进去</li>
+                    <li><strong>接入版本</strong>选<strong>「新版」</strong>，这时页面只会要求填一个 API Key（选「旧版」会要 App ID 和 Access Token，那是旧版控制台用的）</li>
+                    <li>填入第二步复制的 API Key</li>
+                    <li>点<strong>「运行速度测试」</strong>，有结果后点<strong>「设为默认模型」</strong></li>
+                    <li>回到模型页，确认语音识别模型显示「豆包流式语音识别模型 2.0」，火山引擎卡片右上角是<strong>绿色圆点</strong>，就说明配好了</li>
+                </ol>
+                <figure class="shot">
+                    <a href="img/09_模型页默认模型.webp" target="_blank"><img src="img/09_模型页默认模型.webp" alt="闪电说模型页最上面的「默认模型」卡片，三个下拉框：语音识别模型是「豆包流式语音识别模型 2.0」，快速大模型和高级大模型都是 glm-5.4" loading="lazy"></a>
+                    <figcaption>模型页最上面的「默认模型」。<b>①</b> 语音识别模型这里是「豆包流式语音识别模型 2.0」，这一步就成了　<b>②③</b> 快速、高级大模型是第 4 步配的，现在先不用管</figcaption>
+                </figure>
+            </div>
 
-        <h3>4.1 获取智谱 Key（两条路）</h3>
+            <h3 id="step3-test">测试</h3>
+            <ol>
+                <li>打开任意能输入文字的地方（记事本、微信都行），把光标点进输入框</li>
+                <li><strong>短按</strong>一次快捷键，看到录音提示后开始说话</li>
+                <li>说完后再<strong>短按</strong>一次，等转写完成，文字会自动输入到当前位置</li>
+            </ol>
 
-        <div class="card card-warn">
-            <div class="card-label">方式一：GLM Coding 套餐 Key（自担风险）</div>
-            已有智谱 <strong>GLM Coding Plan 套餐</strong>的，可以用套餐 Key 驱动闪电说，不花按量的钱。注意智谱已把<strong>套餐 Key 和标准 Key 分开管理、互不通用</strong>，要在 <a href="https://bigmodel.cn/apikey/coding-plan-per" target="_blank">个人版 Coding Plan 页面</a>新建套餐专用 Key，拿普通 API Key 会报余额不足。
-        </div>
+            <div class="card card-tip">
+                <div class="card-label">提示</div>
+                闪电说官方的标准：识别耗时 0.6～1 秒属正常，整句话 1 秒内出字。超过就先查代理和网络。
+            </div>
 
-        <div class="card card-tip">
-            <div class="card-label">方式二：按量 Key（合规）</div>
-            访问 <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a> 注册账号，创建按量 API Key。润色这种小任务花不了几个钱：<code>glm-5.4</code> 输入 8 元、输出 28 元每百万 token，一句约 3～4 厘钱；<code>glm-5.3-flash</code> 输入 0.8 元、输出 2.8 元，更便宜，但它<strong>不支持关闭思考</strong>，短任务反而偏慢；<code>glm-4.7-flash</code> 免费，但经常拥堵（2026-12-25 实测报 429）。
-        </div>
+            <div class="card card-warn">
+                <div class="card-label">注意</div>
+                如果开了代理（尤其是 TUN 模式），可能导致连接失败或速度很慢。建议先关闭代理测试，确认能正常使用后再开回来。
+            </div>
+        </section>
 
-        <h3>4.2 配置到闪电说（模型页）</h3>
+        <!-- 第 4 步 -->
+        <section class="section" id="step4" data-od-id="step4">
+            <h2><span class="step">4</span> 配置 AI 润色（可选）</h2>
 
-        <ol>
-            <li>打开闪电说 → <strong>模型页</strong> → 大模型服务商选「智谱」</li>
-            <li>Access Token / API Key 填上面拿到的 Key</li>
-            <li><strong>API 地址</strong>：套餐 Key 填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code>；按量 Key 填 <code>https://open.bigmodel.cn/api/paas/v4</code></li>
-            <li>模型：<strong>快速大模型</strong>填 <code>glm-5.4</code>（短按纠错补标点，要快），<strong>高级大模型</strong>也填 <code>glm-5.4</code>（长按「帮我说」要读屏幕，需要支持视觉输入的模型）</li>
-            <li>分别点<strong>设为默认模型</strong>，再点检测，看服务商卡片右上角出现<strong>绿色圆点</strong>即为可用</li>
-        </ol>
+            <p>语音识别的原始文本通常有口语废话、同音字错误、逻辑跳跃。开了 AI 润色，短按说完后会自动纠错、补标点，并按你选的强度整理成规范书面语。有两种做法，选一种就行：</p>
 
-        <table>
-            <tr><th>API 地址填什么</th><th>结果（套餐 Key 实测）</th></tr>
-            <tr><td><code>https://open.bigmodel.cn/api/coding/paas/v4</code></td><td style="color: var(--green);">✅ 正常出字</td></tr>
-            <tr><td><code>https://open.bigmodel.cn/api/anthropic</code></td><td style="color: var(--red);">❌ 404（Claude Code 专用端点，拼 /chat/completions 后路径不存在）</td></tr>
-            <tr><td><code>https://open.bigmodel.cn/api/paas/v4</code></td><td style="color: var(--red);">❌ 1113 余额不足（通用按量端点，套餐额度不在这里结算）</td></tr>
-        </table>
+            <h3>4.1 方法一：用闪电说自己的模型（最省事）</h3>
+            <ol>
+                <li>在闪电说里登录，开通会员。新用户可以先领 <strong>3 天免费会员</strong>试试</li>
+                <li>登录即用，不用配任何 Key。到模型页看「闪电说」服务商右上角是<strong>绿色圆点</strong>，就说明润色可用了</li>
+            </ol>
+            <div class="card card-info">
+                <div class="card-label">价格</div>
+                Pro 月付 ¥29（年付折合 ¥19.9 一个月），含「直接说」10 小时/月；Max 月付 ¥139（年付折合 ¥99 一个月），50 小时/月。免费版自带 0.5 小时/月。会员额度不够可以买加量包：10 小时 ¥20。
+            </div>
 
-        <p>模型名也别乱填。2026-12-25 用套餐 Key 直连 coding 端点实测：</p>
+            <h3 id="s42">4.2 方法二：全部用自己的模型</h3>
 
-        <table>
-            <tr><th>模型</th><th>结果</th></tr>
-            <tr><td><code>glm-5.4</code></td><td style="color: var(--green);">✅ 1.2 秒出字，正文完整</td></tr>
-            <tr><td><code>glm-5.3-flash</code></td><td style="color: var(--orange);">⚠️ 能调通，但不支持关闭思考，小额度下只出思考、正文为空</td></tr>
-            <tr><td><code>glm-4.7-flash</code></td><td style="color: var(--red);">❌ 429「1305 该模型当前访问量过大」</td></tr>
-            <tr><td><code>glm-5</code></td><td style="color: var(--orange);">⚠️ 实际由 glm-5.3 提供，3.6 秒，慢</td></tr>
-        </table>
+            <p>不想开会员，就用自己的大模型 Key 来做润色。下面以智谱为例，先拿 Key（配完润色没反应的话，就回到方法一）：</p>
 
-        <div class="card card-warn">
-            <div class="card-label">注意</div>
-            ASR 语音转写不在智谱套餐范围内，短按转文字的识别模型要另配（豆包 / 闪电说会员 / 本地模型），套餐只管大模型部分。
-        </div>
+            <div class="card card-risk">
+                <div class="card-label">先看这个</div>
+                <strong>用智谱 Coding 套餐 Key 接闪电说，不在智谱官方允许的范围内。</strong>智谱官方文档原文：「GLM Coding Plan 仅限在以下官方支持的指定工具与产品环境中使用」「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」，而官方支持清单里没有闪电说。下面的套餐方案能用，但属于<strong>自担风险</strong>：可能被限流、限制权益，也可能哪天直接报余额不足。不想承担这个风险，走方式二（按量 Key）。
+            </div>
 
-        <h3>4.3 调整整理强度（风格）</h3>
+            <div class="card card-info">
+                <div class="card-label">先看这个：旧 Key 不能用了</div>
+                <strong>之前拿的智谱 Key 已经失效，要重新取。</strong>智谱现在是<strong>两套 Key、两套地址</strong>，一一对应，别混着填：
+                <ul>
+                    <li><strong>Coding API（套餐）</strong>：到 <a class="t" href="https://bigmodel.cn/apikey/coding-plan-per" target="_blank">Coding API Key 页面</a>取，闪电说里 API 地址填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
+                    <li><strong>标准 API（按量）</strong>：到 <a class="t" href="https://bigmodel.cn/apikey/platform" target="_blank">标准 API Key 页面</a>取，闪电说里 API 地址填 <code>https://open.bigmodel.cn/api/paas/v4</code></li>
+                </ul>
+            </div>
 
-        <p>模型通了之后，润色到什么程度在<strong>风格</strong>设置里决定（入门指南里也叫「个性化」），不用再自己写提示词：</p>
-        <ul>
-            <li><strong>不整理</strong>：尽量保留原话，只修明显的识别错误</li>
-            <li><strong>轻度整理</strong>（默认）：保留措辞，清理口头禅、自我修正，做轻度格式整理，适合微信回复、和 AI 对话</li>
-            <li><strong>深度整理</strong>：保留原意，调整措辞，整理成更书面的表达，适合发给同事、客户</li>
-        </ul>
+            <div class="card card-risk">
+                <div class="card-label">方式一：GLM Coding 套餐 Key（自担风险）</div>
+                已有智谱 <strong>GLM Coding Plan 套餐</strong>的，用 <a class="t" href="https://bigmodel.cn/apikey/coding-plan-per" target="_blank">Coding API Key 页面</a>取的 Key 驱动闪电说，不花按量的钱。拿标准 API 的 Key 来填会报余额不足。
+            </div>
 
-        <p>对换行、标点、口语过滤有更具体的要求，可以自己写：先把整理方式切到<strong>「不整理」</strong>，再把提示词加到下方的<strong>「自定义风格」</strong>。下面这段可以直接用：</p>
+            <figure class="shot">
+                <a href="img/08_智谱CodingKey页面.webp" target="_blank"><img src="img/08_智谱CodingKey页面.webp" alt="智谱 API Key 页面：①左侧选「个人版 Coding Plan」 ②右上角「新建 API Key」" loading="lazy"></a>
+                <figcaption><b>①</b> 左侧选「个人版 Coding Plan」　<b>②</b> 右上角点「新建 API Key」</figcaption>
+            </figure>
 
-        <pre><code># Role
+            <div class="card card-tip">
+                <div class="card-label">方式二：按量 Key（合规）</div>
+                在 <a class="t" href="https://bigmodel.cn/apikey/platform" target="_blank">标准 API Key 页面</a>创建一个 Key（没有账号先到 <a class="t" href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a>注册）。润色这种小任务花不了几个钱：<code>glm-5.4</code> 输入 8 元、输出 28 元每百万 token，一句约 3～4 厘钱。
+            </div>
+
+            <h3>4.3 配置到闪电说（模型页）</h3>
+
+            <div class="panel">
+                <div class="panel-tag">在闪电说里操作</div>
+                <ol>
+                    <li>打开闪电说 → <strong>模型页</strong>，拉到最下面的「大模型服务商」，点右上角「添加服务商」，选「智谱」</li>
+                    <li>Access Token / API Key 填上面拿到的 Key</li>
+                    <li><strong>API 地址</strong>：和 Key 配套——Coding Key（套餐）填 <code>https://open.bigmodel.cn/api/coding/paas/v4</code>；标准 Key（按量）填 <code>https://open.bigmodel.cn/api/paas/v4</code></li>
+                    <li>模型：<strong>快速大模型</strong>填 <code>glm-5.4</code>（短按纠错补标点，要快），<strong>高级大模型</strong>也填 <code>glm-5.4</code>（长按「帮我说」要读屏幕，需要支持视觉输入的模型）</li>
+                    <li>分别点<strong>设为默认模型</strong>，再点检测，看服务商卡片右上角出现<strong>绿色圆点</strong>即为可用。回到模型页最上面，快速大模型、高级大模型都显示 <code>glm-5.4</code>（就是第 3 步那张图的 ②③）</li>
+                </ol>
+                <figure class="shot">
+                    <a href="img/07_大模型服务商添加.webp" target="_blank"><img src="img/07_大模型服务商添加.webp" alt="闪电说模型页的大模型服务商区域，红框圈住右上角的「添加服务商」按钮" loading="lazy"></a>
+                    <figcaption>红框：右上角「添加服务商」</figcaption>
+                </figure>
+            </div>
+
+            <div class="tbl-wrap">
+                <table class="t-addr">
+                    <tr><th>API 地址填什么</th><th>结果（套餐 Key 实测）</th></tr>
+                    <tr><td><code>https://open.bigmodel.cn/api/coding/paas/v4</code></td><td><span class="st st-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.3 2.3 4.7-5"/></svg>正常出字</span></td></tr>
+                    <tr><td><code>https://open.bigmodel.cn/api/anthropic</code></td><td><span class="st st-no"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.8 4.8 6.4 6.4M11.2 4.8l-6.4 6.4"/></svg>404（Claude Code 专用端点，拼 /chat/completions 后路径不存在）</span></td></tr>
+                    <tr><td><code>https://open.bigmodel.cn/api/paas/v4</code></td><td><span class="st st-no"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.8 4.8 6.4 6.4M11.2 4.8l-6.4 6.4"/></svg>1113 余额不足（通用按量端点，套餐额度不在这里结算）</span></td></tr>
+                </table>
+            </div>
+
+            <p>模型名也别乱填。2026-12-25 用套餐 Key 直连 coding 端点实测：</p>
+
+            <div class="tbl-wrap">
+                <table>
+                    <tr><th>模型</th><th>结果</th></tr>
+                    <tr><td><code>glm-5.4</code></td><td><span class="st st-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.3 2.3 4.7-5"/></svg>1.2 秒出字，正文完整</span></td></tr>
+                    <tr><td><code>glm-5.3-flash</code></td><td><span class="st st-mid"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v4"/><path d="M8 11.3v.1"/></svg>能调通，但不支持关闭思考，小额度下只出思考、正文为空</span></td></tr>
+                    <tr><td><code>glm-4.7-flash</code></td><td><span class="st st-no"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.8 4.8 6.4 6.4M11.2 4.8l-6.4 6.4"/></svg>429「1305 该模型当前访问量过大」</span></td></tr>
+                    <tr><td><code>glm-5</code></td><td><span class="st st-mid"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v4"/><path d="M8 11.3v.1"/></svg>实际由 glm-5.3 提供，3.6 秒，慢</span></td></tr>
+                </table>
+            </div>
+
+            <div class="card card-warn">
+                <div class="card-label">注意</div>
+                ASR 语音转写不在智谱套餐范围内，短按转文字的识别模型要另配（豆包 / 闪电说会员 / 本地模型），套餐只管大模型部分。
+            </div>
+
+            <h3>4.4 调整整理强度（风格）</h3>
+
+            <p>模型通了之后，润色到什么程度在<strong>风格</strong>设置里决定（入门指南里也叫「个性化」），不用再自己写提示词：</p>
+            <ul>
+                <li><strong>不整理</strong>：尽量保留原话，只修明显的识别错误</li>
+                <li><strong>轻度整理</strong>（默认）：保留措辞，清理口头禅、自我修正，做轻度格式整理，适合微信回复、和 AI 对话</li>
+                <li><strong>深度整理</strong>：保留原意，调整措辞，整理成更书面的表达，适合发给同事、客户</li>
+            </ul>
+
+            <p>对换行、标点、口语过滤有更具体的要求，可以自己写：先把整理方式切到<strong>「不整理」</strong>，再把提示词加到下方的<strong>「自定义风格」</strong>。下面这段可以直接用：</p>
+
+            <div class="pre-wrap">
+                <button class="copy" type="button" data-copy="prompt" aria-label="复制这段提示词">复制</button>
+<pre id="prompt"><code># Role
 你是一名资深语音重构与校对专家（ASR Post-processing Expert）。
 你的核心能力是将混乱、破碎的语音识别原始文本重构为
 逻辑通顺、书面化、符合出版级标准的文本。
@@ -520,157 +758,377 @@
 
 # Input Data
 【原始口语文本】：</code></pre>
+            </div>
 
-        <div class="card card-tip">
-            <div class="card-label">提示</div>
-            人名、品牌名、产品名容易识别错的，加到<strong>词典</strong>；自己的表达习惯写到<strong>个性化</strong>里。两者分开，效果更稳。
-        </div>
-    </div>
+            <div class="card card-tip">
+                <div class="card-label">提示</div>
+                人名、品牌名、产品名容易识别错的，加到<strong>词典</strong>；自己的表达习惯写到<strong>个性化</strong>里。两者分开，效果更稳。
+            </div>
+        </section>
 
-    <!-- FAQ -->
-    <div class="section" id="faq">
-        <h2>常见问题</h2>
+        <!-- 常见问题 -->
+        <section class="section" id="faq" data-od-id="faq">
+            <h2><span class="step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 6.2a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.3"/><path d="M8 11.6v.2"/></svg></span>常见问题</h2>
 
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">提示连接失败/超时？</div>
-            <div class="faq-a">
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-1">提示连接失败/超时？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-1" role="region" aria-label="提示连接失败或超时的解决办法"><div>
+                    <ul>
+                        <li>检查网络是否正常</li>
+                        <li>暂时关闭代理/VPN（尤其是 TUN 模式），代理是连接失败最常见的原因</li>
+                        <li>确认 API Key 填写正确</li>
+                        <li>如果关闭代理仍不行，用手机 4G/5G 网络访问同一地址，排除服务器问题</li>
+                        <li>检查防火墙是否拦截了闪电说的网络请求</li>
+                        <li>尝试切换 DNS（如 <code>223.5.5.5</code> 或 <code>119.29.29.29</code>）</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2">本地模型和在线模型怎么选？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-2" role="region" aria-label="本地模型和在线模型的取舍"><div>
+                    <ul>
+                        <li><strong>本地模型</strong>：无需联网，响应快，但识别率一般</li>
+                        <li><strong>豆包 2.0 在线</strong>：需联网，识别率更高，后付费 1 元/小时</li>
+                        <li>建议日常用在线模型，网络不好时切本地</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item" id="faq-cost">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3">大概要花多少钱？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-3" role="region" aria-label="费用说明"><div>
+                    <ul>
+                        <li>语音识别：豆包流式识别 2.0 后付费 1 元/小时，按实际说话时长算</li>
+                        <li>AI 润色：用闪电说会员模型就是会员费（Pro 月付 ¥29）；用自己的模型按量计费，润色一句约 3～4 厘</li>
+                        <li>不想花钱：识别可以用闪电说自带的本地模型，免费、不用联网，只是识别率一般</li>
+                        <li>用量和账单在火山控制台能查到</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4">AI 润色太慢？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-4" role="region" aria-label="AI 润色慢的处理"><div>
+                    <ul>
+                        <li>先看模型页的运行速度测试：识别 0.6～1 秒属正常，整句 1 秒内出字</li>
+                        <li>快速大模型别用 <code>glm-4.7-flash</code>、<code>glm-5</code>：前者免费但拥堵，后者实际跑的是 glm-5.3，闪电说官方也把 GLM4.7 列为偏慢的模型；换 <code>glm-5.4</code></li>
+                        <li><code>glm-5.3-flash</code> 不支持关闭思考，短任务反而不快</li>
+                        <li>不要用海外 API 反代，延迟会很高</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5">智谱套餐 Key 报 404 / 余额不足？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-5" role="region" aria-label="智谱套餐 Key 报错的处理"><div>
+                    <ul>
+                        <li>404：API 地址填了 <code>/api/anthropic</code>（那是 Claude Code 专用），换成 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
+                        <li>1113 余额不足：地址用了通用端点 <code>/api/paas/v4</code>，套餐额度不走这里，同样换成 coding 端点</li>
+                        <li>1113 还有一种可能：Key 不对。旧 Key 已经不能用，Coding API（套餐）和标准 API（按量）也是两套不同的 Key——用套餐就去 <a class="t" href="https://bigmodel.cn/apikey/coding-plan-per" target="_blank">Coding API Key 页面</a>重新取</li>
+                        <li>ASR 转写报错：语音识别不在套餐内，需另配识别模型</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-6">以前能用的智谱 Key，突然不行了？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-6" role="region" aria-label="旧智谱 Key 失效的处理"><div>
+                    <ul>
+                        <li>智谱把 Key 拆成了两套：Coding API（套餐）和标准 API（按量）的 Key 不一样，之前拿的旧 Key 已经不能用</li>
+                        <li>重新取一个，并确认 Key 和 API 地址是配套的（对照见 4.2）</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-7">用套餐 Key 接闪电说，会被封号吗？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-7" role="region" aria-label="用套餐 Key 接闪电说的风险"><div>
+                    <ul>
+                        <li>不确定，但有这个风险。智谱官方写明套餐「仅限在官方支持的指定工具与产品环境中使用」，支持清单里没有闪电说，并注明「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」</li>
+                        <li>2026-12-25 实测套餐 Key 在 coding 端点仍能出字，但官方不保障，哪天失效都有可能</li>
+                        <li>不想担风险就走按量 Key（见 4.2），合规且花费很低</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-8">不买闪电说会员能用吗？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-8" role="region" aria-label="不买闪电说会员能不能用"><div>
+                    <ul>
+                        <li>能。Basic 免费版可以接入自己的语音识别和大模型 Key，闪电说官方说明「自己配置模型在闪电说里可以永久免费使用」</li>
+                        <li>免费版自带的会员模型额度是「直接说」0.5 小时/月，新用户登录可领 3 天免费会员</li>
+                        <li>Pro 月付 ¥29、Max 月付 ¥139，用会员模型就不用自己配 Key</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-9">和其他方案比有什么优势？<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+                <div class="faq-a" id="faq-a-9" role="region" aria-label="和其他方案的对比"><div>
+                    <div class="tbl-wrap">
+                        <table>
+                            <tr><th>方案</th><th>问题</th></tr>
+                            <tr><td>Windows Win+H</td><td>bug 多，经常报错，设置自动重置</td></tr>
+                            <tr><td>CpsWhisper</td><td>RAM 占用 4G+，无 GUI，全靠命令行</td></tr>
+                            <tr><td>SuperWhisper</td><td>仅限 macOS</td></tr>
+                        </table>
+                    </div>
+                </div></div>
+            </div>
+        </section>
+
+        <!-- 邀请活动 -->
+        <section class="section" id="invite" data-od-id="invite">
+            <h2><span class="step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5h11v2a1.5 1.5 0 0 0 0 3v2h-11v-2a1.5 1.5 0 0 0 0-3z"/></svg></span>邀请活动</h2>
+
+            <p class="invite-note">下面的链接和邀请码是本站作者的，你用了有折扣，作者也能拿到平台的奖励。</p>
+
+            <div class="invites">
+                <div class="card card-plain invite">
+                    <div class="card-label">智谱 GLM Coding Plan「拼好模」</div>
+                    <p>🙋蹲队友拼智谱 GLM Coding Plan，一起解锁更划算的订阅！</p>
+                    <p>🚀从灵感探索、深度调研，到数据分析、代码落地，Work + Coding 助你一站完成复杂任务。</p>
+                    <p>🎁立即参与「拼好模」：<a class="t" href="https://www.bigmodel.cn/glm-coding?ic=XXSB3R8LTZ" target="_blank">www.bigmodel.cn/glm-coding</a></p>
+                </div>
+                <div class="card card-plain invite">
+                    <div class="card-label">阿里云百炼「智启 AI，邀新有礼」</div>
+                    <p>邀好友至高得 1000 元优惠券，<br>新客首购低至 4.5 折。</p>
+                    <p><a class="t" href="https://www.aliyun.com/benefit/ai/aistar?clubBiz=subTask..13076146..10293.." target="_blank">www.aliyun.com/benefit/ai/aistar</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 参考链接 -->
+        <section class="section" id="links" data-od-id="links">
+            <h2><span class="step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5 9.5 6.5"/><path d="m7.8 4.7 1.2-1.2a2.5 2.5 0 0 1 3.5 3.5l-1.2 1.2"/><path d="m8.2 11.3-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5l1.2-1.2"/></svg></span>参考链接</h2>
+            <div class="card card-plain">
                 <ul>
-                    <li>检查网络是否正常</li>
-                    <li>暂时关闭代理/VPN（尤其是 TUN 模式），代理是连接失败最常见的原因</li>
-                    <li>确认 API Key 填写正确</li>
-                    <li>如果关闭代理仍不行，用手机 4G/5G 网络访问同一地址，排除服务器问题</li>
-                    <li>检查防火墙是否拦截了闪电说的网络请求</li>
-                    <li>尝试切换 DNS（如 <code>223.5.5.5</code> 或 <code>119.29.29.29</code>）</li>
+                    <li><a class="t" href="https://shandianshuo.cn/" target="_blank">闪电说官网</a></li>
+                    <li><a class="t" href="https://console.volcengine.com/" target="_blank">火山引擎控制台</a></li>
+                    <li><a class="t" href="https://console.volcengine.com/iam/resourcemanage/project" target="_blank">火山引擎项目管理（新建项目）</a></li>
+                    <li><a class="t" href="https://console.volcengine.com/speech/new/setting/apikeys" target="_blank">API Key 管理页面</a></li>
+                    <li><a class="t" href="https://docs.volcengine.com/docs/doubao-voice/model-list" target="_blank">豆包语音模型列表</a></li>
+                    <li><a class="t" href="https://docs.volcengine.com/docs/doubao-voice/billing-overview" target="_blank">豆包语音计费说明</a></li>
+                    <li><a class="t" href="https://shandianshuo.cn/docs" target="_blank">闪电说官方文档</a></li>
+                    <li><a class="t" href="https://shandianshuo.cn/docs/faq/cloud-speech-model-new" target="_blank">闪电说：接入语音识别模型教程（新版）</a></li>
+                    <li><a class="t" href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a></li>
+                    <li><a class="t" href="https://bigmodel.cn/apikey/coding-plan-per" target="_blank">智谱 Coding API Key（套餐）</a></li>
+                    <li><a class="t" href="https://bigmodel.cn/apikey/platform" target="_blank">智谱标准 API Key（按量）</a></li>
+                    <li><a class="t" href="https://docs.bigmodel.cn/cn/coding-plan/overview" target="_blank">智谱 GLM Coding Plan 文档</a></li>
+                    <li><a class="t" href="https://docs.bigmodel.cn/cn/coding-plan/tool/others" target="_blank">智谱 Coding Plan 适用工具清单</a></li>
+                    <li><a class="t" href="https://juejin.cn/post/7603653885602299954" target="_blank">参考文章：AI 语音识别 + 润色 重构输入体验</a></li>
                 </ul>
             </div>
-        </div>
+        </section>
 
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">本地模型和在线模型怎么选？</div>
-            <div class="faq-a">
-                <ul>
-                    <li><strong>本地模型</strong>：无需联网，响应快，但识别率一般</li>
-                    <li><strong>豆包 2.0 在线</strong>：需联网，识别率更高；在控制台点「试用」可领 20 小时免费额度（有效期半年）</li>
-                    <li>建议日常用在线模型，网络不好时切本地</li>
-                </ul>
-            </div>
-        </div>
+        <!-- 页脚 -->
+        <footer class="footer">
+            <nav aria-label="站外链接">
+                <a href="https://shandianshuo.cn/" target="_blank">闪电说</a>
+                <a href="https://www.volcengine.com/product/tts" target="_blank">豆包语音</a>
+                <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI</a>
+            </nav>
+            <p>Made with Claude Code · 最后更新 2026-12-26</p>
+        </footer>
 
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">免费额度用完怎么办？</div>
-            <div class="faq-a">
-                <ul>
-                    <li>火山引擎按量计费，价格较低</li>
-                    <li>也可继续使用本地模型（免费无限制）</li>
-                    <li>在控制台可查看用量和费用</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">AI 润色太慢？</div>
-            <div class="faq-a">
-                <ul>
-                    <li>先看模型页的运行速度测试：识别 0.6～1 秒属正常，整句 1 秒内出字</li>
-                    <li>快速大模型别用 <code>glm-4.7-flash</code>、<code>glm-5</code>：前者免费但拥堵，后者实际跑的是 glm-5.3，闪电说官方也把 GLM4.7 列为偏慢的模型；换 <code>glm-5.4</code></li>
-                    <li><code>glm-5.3-flash</code> 不支持关闭思考，短任务反而不快</li>
-                    <li>不要用海外 API 反代，延迟会很高</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">智谱套餐 Key 报 404 / 余额不足？</div>
-            <div class="faq-a">
-                <ul>
-                    <li>404：API 地址填了 <code>/api/anthropic</code>（那是 Claude Code 专用），换成 <code>https://open.bigmodel.cn/api/coding/paas/v4</code></li>
-                    <li>1113 余额不足：地址用了通用端点 <code>/api/paas/v4</code>，套餐额度不走这里，同样换成 coding 端点</li>
-                    <li>1113 还有一种可能：用的不是<strong>套餐专用 Key</strong>。智谱已把套餐 Key 和标准 Key 分开管理，去个人版 Coding Plan 页面新建一个</li>
-                    <li>ASR 转写报错：语音识别不在套餐内，需另配识别模型</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">用套餐 Key 接闪电说，会被封号吗？</div>
-            <div class="faq-a">
-                <ul>
-                    <li>不确定，但有这个风险。智谱官方写明套餐「仅限在官方支持的指定工具与产品环境中使用」，支持清单里没有闪电说，并注明「用于非支持工具将被限制权益」「3 次以上违规可能会被封禁账号」</li>
-                    <li>2026-12-25 实测套餐 Key 在 coding 端点仍能出字，但官方不保障，哪天失效都有可能</li>
-                    <li>不想担风险就走按量 Key（见 4.1 方式二），合规且花费很低</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">不买闪电说会员能用吗？</div>
-            <div class="faq-a">
-                <ul>
-                    <li>能。Basic 免费版可以接入自己的语音识别和大模型 Key，闪电说官方说明「自己配置模型在闪电说里可以永久免费使用」</li>
-                    <li>免费版自带的会员模型额度是「直接说」0.5 小时/月，新用户登录可领 3 天免费会员</li>
-                    <li>Pro 月付 ¥29、Max 月付 ¥139，用会员模型就不用自己配 Key</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="faq-item">
-            <div class="faq-q" onclick="toggleFaq(this)">和其他方案比有什么优势？</div>
-            <div class="faq-a">
-                <table>
-                    <tr><th>方案</th><th>问题</th></tr>
-                    <tr><td>Windows Win+H</td><td>bug 多，经常报错，设置自动重置</td></tr>
-                    <tr><td>CpsWhisper</td><td>RAM 占用 4G+，无 GUI，全靠命令行</td></tr>
-                    <tr><td>SuperWhisper</td><td>仅限 macOS</td></tr>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Links -->
-    <div class="section" id="links">
-        <h2>参考链接</h2>
-        <div class="card">
-            <ul>
-                <li><a href="https://shandianshuo.cn/" target="_blank">闪电说官网</a></li>
-                <li><a href="https://console.volcengine.com/" target="_blank">火山引擎控制台</a></li>
-                <li><a href="https://console.volcengine.com/speech/new/setting/apikeys" target="_blank">API Key 管理页面</a></li>
-                <li><a href="https://docs.volcengine.com/docs/doubao-voice/model-list" target="_blank">豆包语音模型列表</a></li>
-                <li><a href="https://docs.volcengine.com/docs/doubao-voice/billing-overview" target="_blank">豆包语音计费与试用额度</a></li>
-                <li><a href="https://shandianshuo.cn/docs" target="_blank">闪电说官方文档</a></li>
-                <li><a href="https://shandianshuo.cn/docs/faq/cloud-speech-model-new" target="_blank">闪电说：接入语音识别模型教程（新版）</a></li>
-                <li><a href="https://open.bigmodel.cn/" target="_blank">智谱 AI 开放平台</a></li>
-                <li><a href="https://docs.bigmodel.cn/cn/coding-plan/overview" target="_blank">智谱 GLM Coding Plan 文档</a></li>
-                <li><a href="https://docs.bigmodel.cn/cn/coding-plan/tool/others" target="_blank">智谱 Coding Plan 适用工具清单</a></li>
-                <li><a href="https://juejin.cn/post/7603653885602299954" target="_blank">参考文章：AI 语音识别 + 润色 重构输入体验</a></li>
-            </ul>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="footer">
-        <p>
-            <a href="https://shandianshuo.cn/" target="_blank">闪电说</a>
-            <a href="https://www.volcengine.com/product/tts" target="_blank">豆包语音</a>
-            <a href="https://open.bigmodel.cn/" target="_blank">智谱 AI</a>
-        </p>
-        <p style="margin-top: 8px;"> Made with Claude Code · 最后更新 2026-12-25</p>
-    </div>
-</div>
+    </div><!-- /.paper -->
+</main>
 
 <script>
-function toggleFaq(el) {
-    const answer = el.nextElementSibling;
-    const isOpen = answer.classList.contains('open');
-    // close all
-    document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
-    document.querySelectorAll('.faq-q').forEach(q => q.classList.remove('active'));
-    // toggle current
-    if (!isOpen) {
-        answer.classList.add('open');
-        el.classList.add('active');
+(function () {
+    'use strict';
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var clamp01 = function (x) { return Math.max(0, Math.min(1, x)); };
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    var smooth = function (t) { t = clamp01(t); return t * t * (3 - 2 * t); };
+
+    /* ---------- 常见问题：原生按钮 + 展开收起 ---------- */
+    function panelOf(q) { return document.getElementById(q.getAttribute('aria-controls')); }
+    function closeItem(q) {
+        var a = panelOf(q);
+        if (a.style.maxHeight === 'none') { a.style.maxHeight = a.scrollHeight + 'px'; void a.offsetHeight; }
+        a.style.maxHeight = '0px';
+        q.setAttribute('aria-expanded', 'false');
     }
-}
+    function openItem(q) {
+        var a = panelOf(q);
+        q.setAttribute('aria-expanded', 'true');
+        a.style.maxHeight = a.scrollHeight + 'px';
+    }
+    document.querySelectorAll('.faq-a').forEach(function (a) {
+        a.style.maxHeight = '0px';
+        a.addEventListener('transitionend', function () {
+            if (a.style.maxHeight !== '0px') a.style.maxHeight = 'none';   // 展开后不再限高，屏幕旋转也不会截断
+        });
+    });
+    document.querySelectorAll('.faq-q').forEach(function (q) {
+        q.addEventListener('click', function () {
+            var wasOpen = q.getAttribute('aria-expanded') === 'true';
+            document.querySelectorAll('.faq-q[aria-expanded="true"]').forEach(closeItem);
+            if (!wasOpen) openItem(q);
+        });
+    });
+
+    /* ---------- 复制提示词 ---------- */
+    var copyBtn = document.querySelector('.copy');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+        var src = document.getElementById(copyBtn.getAttribute('data-copy'));
+        var text = src ? src.textContent : '';
+        var timer;
+        function done(ok) {
+            copyBtn.textContent = ok ? '已复制' : '复制失败';
+            copyBtn.classList.toggle('done', ok);
+            clearTimeout(timer);
+            timer = setTimeout(function () { copyBtn.textContent = '复制'; copyBtn.classList.remove('done'); }, 1600);
+        }
+        function fallback() {
+            var ta = document.createElement('textarea'), ok = false;
+            ta.value = text; ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            done(ok);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+        } else { fallback(); }
+    });
+
+    /* ---------- 首屏标题：拆成单个字，按进度逐字显现 ---------- */
+    var h1 = document.getElementById('h1'), chars = [];
+    function splitNode(node, hl) {
+        if (node.nodeType === 3) {
+            var frag = document.createDocumentFragment(), re = /\s+|[A-Za-z0-9]+(?:\.[0-9]+)*|[^\s]/g, m;
+            while ((m = re.exec(node.nodeValue))) {
+                var tok = m[0];
+                if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(tok)); continue; }
+                var box = frag;
+                if (/^[A-Za-z0-9]/.test(tok)) { box = document.createElement('span'); box.className = 'w'; frag.appendChild(box); }
+                for (var i = 0; i < tok.length; i++) {
+                    var s = document.createElement('span'); s.className = 'c'; s.textContent = tok[i];
+                    box.appendChild(s); chars.push({ el: s, hl: hl });
+                }
+            }
+            node.parentNode.replaceChild(frag, node);
+        } else if (node.nodeType === 1) {
+            Array.prototype.slice.call(node.childNodes).forEach(function (n) { splitNode(n, hl || node.classList.contains('hl')); });
+        }
+    }
+    Array.prototype.slice.call(h1.childNodes).forEach(function (n) { splitNode(n, false); });
+    var C = { white: [255, 255, 255], reveal: [63, 124, 255], accent: [91, 124, 240], ink: [11, 29, 58] };
+    function mix(a, b, t) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }); }
+    function paint(p) {
+        var n = chars.length, spread = .35;
+        if (!n) return;
+        chars.forEach(function (c, i) {
+            if (p >= 1) { c.el.style.opacity = ''; c.el.style.color = ''; c.el.style.filter = ''; return; }
+            var t = clamp01((p * (1 + spread) - i / n) / spread), col, blur = 0, op = 1;
+            if (t === 0) { op = 0; col = C.white; blur = 8; }
+            else if (t < .35) { op = t / .35; col = C.white; blur = 8 - 6.5 * (t / .35); }
+            else if (t < .70) { var k = (t - .35) / .35; col = mix(C.white, C.reveal, k); blur = 1.5 * (1 - k); }
+            else { col = mix(C.reveal, c.hl ? C.accent : C.ink, (t - .70) / .30); }
+            c.el.style.opacity = op;
+            c.el.style.color = 'rgb(' + col.join(',') + ')';
+            c.el.style.filter = blur > .05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
+        });
+    }
+    var t0 = null;
+    function headline(now) {
+        if (t0 === null) t0 = now;
+        var p = clamp01((now - t0) / 1250);
+        paint(p);
+        if (p < 1) requestAnimationFrame(headline);
+    }
+
+    /* ---------- 碗形光晕：画在 96×60 的小画布上，再拉大到全屏 ---------- */
+    var cv = document.getElementById('bg'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    var img = ctx.createImageData(W, H);
+    var CORE = [143, 213, 241], RIM = [210, 218, 255], WHITE = [255, 255, 255], ROUND = 0.25;
+    var cur = { tip: -.3, half: .3, soft: .1 };
+    function segDist(px, py, ax, ay, bx, by) {
+        var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        return Math.hypot(ax + t * dx - px, ay + t * dy - py);
+    }
+    function draw() {
+        var tip = cur.tip, half = cur.half, soft = cur.soft, aspect = innerWidth / innerHeight;
+        var pts = [], i, x, y, j;
+        for (i = 0; i <= 48; i++) { var yy = -.3 + (tip + .3) * i / 48; pts.push([half * aspect * Math.pow(1 - yy / tip, .72), yy]); }
+        var d = img.data, k = 0;
+        for (y = 0; y < H; y++) {
+            var py = y / (H - 1);
+            for (x = 0; x < W; x++) {
+                var px = Math.abs(x / (W - 1) - .5) * aspect, sd = Infinity;
+                for (j = 0; j < 48; j++) { var v = segDist(px, py, pts[j][0], pts[j][1], pts[j + 1][0], pts[j + 1][1]); if (v < sd) sd = v; }
+                if (py < tip && px < half * aspect * Math.pow(1 - py / tip, .72)) sd = -sd;
+                sd -= ROUND;
+                var g = 1 - smooth((sd + soft) / (2 * soft)), col;
+                if (g < .38) col = mix(WHITE, RIM, smooth(g / .38)); else col = mix(RIM, CORE, smooth((g - .38) / .62));
+                d[k++] = col[0]; d[k++] = col[1]; d[k++] = col[2]; d[k++] = 255;
+            }
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+    /* 滚动时光晕只轻轻往下探一点，不铺满：正文是白底，读教程不受影响 */
+    function target() {
+        var q = clamp01(scrollY / innerHeight);
+        return { tip: lerp(.30, .46, q), half: lerp(.34, .38, q), soft: lerp(.22, .20, q) };
+    }
+    var born = null, pending = false;
+    function glow(now) {
+        pending = false;
+        if (born === null) born = now;
+        var t = (now - born) / 1000, tg = target(), busy = false;
+        if (t < .25) { cur = { tip: -.3, half: .3, soft: .1 }; busy = true; }
+        else if (t < 1.3) {                        // 开场：光晕从顶边落下来，绽成碗形
+            var k = smooth((t - .25) / 1.05);
+            cur = { tip: lerp(-.3, tg.tip, k), half: lerp(.3, tg.half, k), soft: lerp(.1, tg.soft, k) };
+            busy = true;
+        } else {
+            ['tip', 'half', 'soft'].forEach(function (key) { var d = tg[key] - cur[key]; if (Math.abs(d) > .0005) { cur[key] += d * .12; busy = true; } else { cur[key] = tg[key]; } });
+        }
+        draw();
+        if (busy) { pending = true; requestAnimationFrame(glow); }
+    }
+    function wake() { if (!pending && born !== null) { pending = true; requestAnimationFrame(glow); } }
+    function onResize() { if (reduce) draw(); else wake(); }
+
+    /* ---------- 导航右侧的「下一步」：滚过首屏才弹出，指向下一章 ---------- */
+    var nav = document.getElementById('nav'), nextBtn = document.getElementById('nextBtn');
+    var stops = ['step1', 'step2', 'step3', 'step4', 'faq', 'links'];
+    function updateNext() {
+        var at = -1;
+        stops.forEach(function (id, i) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= innerHeight * .45) at = i; });
+        var lbl = nextBtn.querySelector('.lbl');
+        if (at < 0) { nextBtn.setAttribute('href', '#step1'); lbl.textContent = '开始'; }
+        else if (at >= stops.length - 1) { nextBtn.setAttribute('href', '#top'); lbl.textContent = '回到顶部'; }
+        else { nextBtn.setAttribute('href', '#' + stops[at + 1]); lbl.textContent = '下一步'; }
+        nav.classList.toggle('on', scrollY > innerHeight * .35);
+    }
+    function onScroll() { updateNext(); if (!reduce) wake(); }
+
+    /* ---------- 启动 ---------- */
+    paint(0);
+    updateNext();
+    if (reduce) {
+        cur = target(); draw(); paint(1);
+        document.body.classList.add('ready');
+    } else {
+        pending = true;
+        requestAnimationFrame(function (now) {
+            document.body.classList.add('ready');
+            glow(now);
+            headline(now);
+        });
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onResize);
+})();
 </script>
 
 </body>
 </html>
+
+
